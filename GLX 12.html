@@ -1,0 +1,229 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>GLX 12</title>
+<meta name="claude:search" content="Site de journal en ligne nommé GLX 12, en français : une une avec l'article principal, des rubriques filtrables (actualité, société, économie, sport, culture) et des pages d'article lisibles. Mise en page de presse en ligne, thème clair et sombre. Les articles affichés sont des exemples à remplacer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Concept : une presse en ligne éditoriale. Grande titraille, un bloc "une" plein vert profond, lecture en serif, rubriques filtrables. */
+:root{
+  --bg:#F1F4F6;
+  --surface:#FFFFFF;
+  --ink:#0F1A1E;
+  --muted:#506069;
+  --line:#D5DDE2;
+  --accent:#0B6B5D;
+  --accent-ink:#FFFFFF;
+  --hot:#D8481F;
+  --lead-bg:#0B4A41;
+  --lead-ink:#EAF6F3;
+  --font-display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --font-read:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-ui:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1114;--surface:#121B1F;--ink:#E8EFF1;--muted:#9AABB3;--line:#24333A;
+    --accent:#3FD0B5;--accent-ink:#052620;--hot:#FF8A63;--lead-bg:#103A34;--lead-ink:#E9F7F4;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1114;--surface:#121B1F;--ink:#E8EFF1;--muted:#9AABB3;--line:#24333A;
+  --accent:#3FD0B5;--accent-ink:#052620;--hot:#FF8A63;--lead-bg:#103A34;--lead-ink:#E9F7F4;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* En-tête */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:12px}
+.mark{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-display);font-weight:800;font-size:1.7rem;letter-spacing:-.02em;line-height:1}
+.mark b{display:inline-block;background:var(--accent);color:var(--accent-ink);padding:.12em .32em .08em;border-radius:3px;font-weight:800}
+.today{font-size:.8rem;color:var(--muted);text-transform:capitalize;text-align:right}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-block:0 12px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);padding:6px 14px;border-radius:999px;font-size:.88rem;font-weight:500;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+main{padding-block:24px 56px}
+.demo{font-size:.85rem;color:var(--muted);border:1px dashed var(--line);padding:10px 14px;border-radius:4px;margin-bottom:24px}
+
+/* Une */
+.front{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px}
+.lead{position:relative;overflow:hidden;background:var(--lead-bg);color:var(--lead-ink);border-radius:4px;padding:clamp(20px,4vw,40px);padding-bottom:clamp(56px,9vw,96px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.lead::after{content:"12"/"";position:absolute;right:-.04em;bottom:-.22em;font-family:var(--font-display);font-weight:800;font-size:clamp(140px,22vw,260px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.16);pointer-events:none}
+.kicker{font-size:.74rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.lead .kicker{color:#8FE3D1}
+.lead h1{margin:0;font-family:var(--font-display);font-weight:800;font-size:clamp(1.9rem,4.6vw,3.1rem);line-height:1.04;letter-spacing:-.025em;text-wrap:balance;position:relative;z-index:1}
+.lead p{margin:0;font-family:var(--font-read);font-size:1.12rem;max-width:52ch;position:relative;z-index:1}
+.meta{font-size:.8rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.lead .meta{color:rgba(234,246,243,.78);position:relative;z-index:1}
+.also{display:flex;flex-direction:column;min-width:0}
+.also h2{margin:0 0 4px;font-family:var(--font-display);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.also a{display:block;padding-block:16px;border-top:1px solid var(--line)}
+.also a:first-of-type{border-top:2px solid var(--ink)}
+.also h3,.card h3{margin:4px 0 6px;font-family:var(--font-display);font-weight:700;font-size:1.22rem;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+a:hover h3,a:hover h1{text-decoration:underline;text-underline-offset:3px}
+.kicker.alt{color:var(--hot)}
+
+/* Grille */
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:44px 0 16px;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.sec h2{margin:0;font-family:var(--font-display);font-weight:800;font-size:1.5rem;letter-spacing:-.02em}
+.sec span{font-size:.8rem;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card p{margin:0 0 8px;color:var(--muted);font-size:.95rem}
+.card .meta{margin-top:auto}
+.empty{color:var(--muted);padding:24px 0}
+
+/* Article */
+.back{display:inline-block;margin-bottom:20px;font-size:.88rem;font-weight:500;color:var(--accent)}
+article{max-width:700px;margin:0 auto}
+article h1{margin:8px 0 12px;font-family:var(--font-display);font-weight:800;font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.03;letter-spacing:-.03em;text-wrap:balance}
+.deck{font-family:var(--font-read);font-size:1.3rem;line-height:1.45;color:var(--muted);margin:0 0 16px}
+.body{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.body p{font-family:var(--font-read);font-size:1.15rem;line-height:1.7;margin:0 0 1.1em;max-width:65ch}
+.next{max-width:700px;margin:48px auto 0}
+
+footer{border-top:1px solid var(--line);padding-block:28px 40px;color:var(--muted);font-size:.85rem}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+
+@media (max-width:820px){.front{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:no-preference){.chip,.card{transition:background-color .15s,border-color .15s}.card:hover{border-color:var(--accent)}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="mark" href="#accueil" aria-label="GLX 12, accueil">GLX<b>12</b></a>
+      <div class="today" id="today"></div>
+    </div>
+    <nav class="chips" id="chips" aria-label="Rubriques"></nav>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 GLX 12. Tous droits réservés.</span>
+    <span>Rédaction et contact : coordonnées à compléter.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var CATS=["Actualité","Société","Économie","Sport","Culture"];
+  var today=new Date();
+  function ago(n){var x=new Date(today.getTime());x.setDate(x.getDate()-n);return x;}
+  var ARTICLES=[
+    {id:"a-marches-de-quartier",cat:"Société",days:0,title:"Les marchés de quartier, derniers lieux où l'on se parle",deck:"Entre les étals, on négocie, on prend des nouvelles et on apprend ce qui se passe dans la rue d'à côté.",body:[
+      "Un marché de quartier ne sert pas seulement à acheter des légumes. C'est un point de rencontre où les habitants se croisent à heure fixe, où les vendeurs connaissent les habitudes de leurs clients et où une information circule plus vite que dans n'importe quelle application.",
+      "Les commerçants décrivent un métier de relation : rendre la monnaie, conseiller une cuisson, garder un panier pour une cliente fidèle. Ce capital de confiance ne s'affiche sur aucune étiquette, mais il explique pourquoi beaucoup de clients reviennent chaque semaine au même étal.",
+      "Pour un journal local, ces lieux sont une source constante de sujets : prix, saisons, difficultés d'approvisionnement, projets d'aménagement. C'est précisément le genre de reportage de proximité que GLX 12 souhaite développer."]},
+    {id:"a-verifier-avant-publier",cat:"Actualité",days:1,title:"Comment GLX 12 vérifie ce qu'il publie",deck:"Deux sources, une relecture, une correction visible : la règle de la rédaction en trois points.",body:[
+      "Une information n'est publiée qu'après avoir été confirmée par au moins deux sources indépendantes. Quand ce n'est pas possible, le texte le dit clairement et explique ce qui reste à vérifier.",
+      "Chaque article est relu par une personne qui ne l'a pas écrit. Cette seconde lecture porte sur les faits, les chiffres, l'orthographe des noms et la clarté du titre.",
+      "Si une erreur passe, elle est corrigée en bas de l'article avec la date de la correction. Le lecteur doit toujours pouvoir savoir ce qui a changé."]},
+    {id:"a-petit-commerce",cat:"Économie",days:2,title:"Petit commerce : cinq questions à se poser avant de se lancer",deck:"Avant d'ouvrir, quelques vérifications simples évitent les mauvaises surprises des premiers mois.",body:[
+      "Première question : qui sont vos clients, et combien sont-ils réellement à passer chaque jour devant votre local ? Compter les passages pendant une semaine donne une base plus fiable que l'intuition.",
+      "Deuxième question : quels sont vos coûts fixes mensuels, loyer, transport, énergie, et combien devez-vous vendre pour les couvrir ? Troisième question : comment gérez-vous les ventes à crédit, qui immobilisent votre trésorerie ?",
+      "Les deux dernières questions concernent le stock et la réserve d'argent : que se passe-t-il si un mois est plus faible que prévu ? Un petit commerce tient souvent grâce à cette marge de sécurité."]},
+    {id:"a-football-de-rue",cat:"Sport",days:3,title:"Le football de rue, école de la débrouille",deck:"Cailloux pour les poteaux, ballon rafistolé : le jeu apprend à s'adapter avant d'apprendre la tactique.",body:[
+      "Sur un terrain sans lignes, les règles se négocient avant le coup d'envoi. Taille des buts, nombre de touches, manière de départager un tir contesté : les joueurs apprennent très tôt à se mettre d'accord.",
+      "Les entraîneurs qui ont grandi avec ce football parlent d'une vraie culture de l'improvisation. On joue sur un sol irrégulier, avec peu de place, ce qui développe le contrôle du ballon et la vitesse de décision.",
+      "Cette rubrique sportive suivra aussi bien les grandes compétitions que les tournois de quartier, souvent plus riches en histoires."]},
+    {id:"a-mobile-money",cat:"Économie",days:4,title:"Mobile money : lire ses frais avant de valider",deck:"Un transfert coûte parfois plus cher qu'on ne le croit. Les repères pour comparer avant d'envoyer.",body:[
+      "Avant de confirmer un envoi, l'écran affiche en général le montant des frais. Prenez l'habitude de le lire, surtout pour les petites sommes, où une commission fixe pèse proportionnellement davantage.",
+      "Comparez le coût d'un envoi unique avec celui de plusieurs envois fractionnés, et vérifiez si un retrait en agence ajoute des frais supplémentaires.",
+      "Gardez les messages de confirmation. En cas d'erreur de numéro, ils servent de preuve et accélèrent la démarche auprès du service client."]},
+    {id:"a-etudier-le-soir",cat:"Société",days:6,title:"Étudier le soir quand on travaille le jour",deck:"Horaires, fatigue, concentration : les méthodes de ceux qui reprennent leurs études en parallèle d'un emploi.",body:[
+      "Beaucoup d'étudiants du soir décrivent la même difficulté : arriver en cours déjà fatigué. Ceux qui tiennent sur la durée planifient des séances courtes et régulières plutôt que de longues révisions de dernière minute.",
+      "Autre stratégie répandue : transformer les temps morts de la journée, trajets, pauses, attentes, en petites séances de relecture.",
+      "Les établissements adaptent peu à peu leurs horaires et leurs supports. Un sujet à suivre de près dans les prochains numéros."]},
+    {id:"a-chronique-de-disque",cat:"Culture",days:8,title:"Pourquoi une bonne chronique de disque change l'écoute",deck:"Un texte juste donne des repères, des comparaisons et l'envie de réécouter. Mode d'emploi.",body:[
+      "Une chronique utile ne se contente pas de dire si un album est bon. Elle replace l'œuvre dans le parcours de l'artiste, décrit ce qu'on y entend et donne envie de vérifier par soi-même.",
+      "Le critique précise aussi d'où il parle : ses goûts, ses références, ses limites. Cette transparence permet au lecteur de pondérer l'avis.",
+      "Dans GLX 12, la rubrique culture suivra ce principe : décrire d'abord, juger ensuite, et toujours laisser une place à la découverte."]},
+    {id:"a-roman-court",cat:"Culture",days:10,title:"Le roman court, format de poche pour les emplois du temps pleins",deck:"Moins de cent cinquante pages, une seule idée forte : le retour des textes qui se lisent en une soirée.",body:[
+      "Le roman court séduit les lecteurs qui disent ne plus trouver le temps de lire. En quelques heures, on traverse une histoire entière, sans la lassitude qui accompagne parfois les longues séries.",
+      "Pour les auteurs, la contrainte est stimulante : chaque scène doit servir le récit, chaque phrase compte. Beaucoup y voient un excellent exercice avant des formats plus ambitieux.",
+      "Les libraires notent que ces titres circulent aussi beaucoup par recommandation, d'un lecteur à l'autre."]}
+  ];
+  var state={cat:"Tout"};
+  var app=document.getElementById("app");
+  var chipsEl=document.getElementById("chips");
+  var fmt=new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  var fmtLong=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  document.getElementById("today").textContent=fmtLong.format(today);
+
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function mins(a){var w=a.body.join(" ").split(/\s+/).length;return Math.max(1,Math.round(w/200));}
+  function meta(a){return '<span>'+esc(fmt.format(ago(a.days)))+'</span><span>'+mins(a)+' min de lecture</span>';}
+  function byId(id){for(var i=0;i<ARTICLES.length;i++){if(ARTICLES[i].id===id)return ARTICLES[i];}return null;}
+
+  function renderChips(){
+    var all=["Tout"].concat(CATS);
+    chipsEl.innerHTML=all.map(function(c){
+      return '<button type="button" class="chip" data-cat="'+esc(c)+'" aria-pressed="'+(state.cat===c)+'">'+esc(c)+'</button>';
+    }).join("");
+  }
+  chipsEl.addEventListener("click",function(e){
+    var b=e.target.closest(".chip");if(!b)return;
+    state.cat=b.getAttribute("data-cat");
+    renderChips();
+    if(location.hash&&location.hash!=="#accueil"){location.hash="accueil";}else{route();}
+  });
+
+  function card(a){
+    return '<a class="card" href="#'+a.id+'"><span class="kicker">'+esc(a.cat)+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.deck)+'</p><div class="meta">'+meta(a)+'</div></a>';
+  }
+
+  function home(){
+    var list=ARTICLES.filter(function(a){return state.cat==="Tout"||a.cat===state.cat;});
+    var html='<div class="demo">Version de démonstration : les titres et les textes ci-dessous sont des exemples à remplacer par les articles de GLX 12.</div>';
+    if(!list.length){app.innerHTML=html+'<p class="empty">Aucun article dans cette rubrique pour le moment.</p>';return;}
+    var lead=list[0];
+    var side=list.slice(1,4);
+    var rest=list.slice(side.length+1);
+    html+='<section class="front"><a class="lead" href="#'+lead.id+'"><span class="kicker">À la une · '+esc(lead.cat)+'</span><h1>'+esc(lead.title)+'</h1><p>'+esc(lead.deck)+'</p><div class="meta">'+meta(lead)+'</div></a>';
+    if(side.length){
+      html+='<div class="also"><h2>À lire aussi</h2>'+side.map(function(a){
+        return '<a href="#'+a.id+'"><span class="kicker alt">'+esc(a.cat)+'</span><h3>'+esc(a.title)+'</h3><div class="meta">'+meta(a)+'</div></a>';
+      }).join("")+'</div>';
+    }
+    html+='</section>';
+    if(rest.length){
+      html+='<div class="sec"><h2>Dernières publications</h2><span>'+list.length+' article'+(list.length>1?'s':'')+'</span></div><div class="grid">'+rest.map(card).join("")+'</div>';
+    }
+    app.innerHTML=html;
+  }
+
+  function articleView(a){
+    var others=ARTICLES.filter(function(x){return x.id!==a.id;});
+    var same=others.filter(function(x){return x.cat===a.cat;});
+    var next=same.concat(others.filter(function(x){return x.cat!==a.cat;})).slice(0,2);
+    app.innerHTML='<article><a class="back" href="#accueil">← Retour à la une</a><div class="kicker" style="color:var(--accent)">'+esc(a.cat)+'</div><h1>'+esc(a.title)+'</h1><p class="deck">'+esc(a.deck)+'</p><div class="meta">'+meta(a)+'</div><div class="body">'+a.body.map(function(p){return '<p>'+esc(p)+'</p>';}).join("")+'</div></article>'
+      +'<section class="next"><div class="sec" style="margin-top:0"><h2>À lire ensuite</h2></div><div class="grid">'+next.map(card).join("")+'</div></section>';
+  }
+
+  function route(){
+    var h=(location.hash||"").replace(/^#/,"");
+    var a=h?byId(h):null;
+    if(a){articleView(a);}else{home();}
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",route);
+  renderChips();
+  route();
+})();
+</script>
+
+</body></html>
