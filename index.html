@@ -1,7 +1,159 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>GLX 12</title></head>
-<body style="text-align:center;font-family:Arial">
-<h1 style="color:red;font-size:60px">GLX 12</h1>
-<p>Bienvenue sur GLX 12</p>
-<p>Si tu vois ça, ton site marche !</p>
-</body></html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GLX 12</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:white;color:#111;text-align:center}
+.top{display:flex;justify-content:flex-end;gap:20px;padding:15px 20px;font-size:14px}
+.top a{color:#111;text-decoration:none}
+.google{margin-top:60px;animation:zoom 1s}
+.google img{width:130px;height:130px;border-radius:50%;object-fit:cover}
+.google h1{font-size:70px;margin:5px 0;color:#b91c1c;letter-spacing:-2px}
+.google h1 span{color:#111}
+@keyframes zoom{from{transform:scale(0)}to{transform:scale(1)}}
+.search{max-width:580px;margin:20px auto;display:flex;align-items:center;border:1px solid #ddd;border-radius:30px;padding:12px 20px;box-shadow:0 2px 8px #ddd}
+.search input{border:none;outline:none;width:100%;font-size:17px;padding:5px}
+.btns2{margin:20px}
+.btns2 button{background:#f8f9fa;border:1px solid #f8f9fa;padding:12px 22px;border-radius:5px;margin:5px;cursor:pointer;font-size:14px}
+.btns2 button:hover{border:1px solid #ddd;box-shadow:0 1px 5px #ddd}
+.cats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px}
+.cats button{border:none;padding:12px 20px;border-radius:25px;color:white;font-weight:bold;cursor:pointer;font-size:15px}
+nav{background:#111;display:flex;justify-content:center;gap:8px;padding:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+nav button{background:#333;color:white;border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
+nav button.active{background:#b91c1c}
+.box{max-width:800px;margin:20px auto;background:white;padding:20px;border-radius:10px;text-align:left;box-shadow:0 2px 10px #eee}
+.box img{width:100%;border-radius:10px}
+.tag{background:#b91c1c;color:white;padding:4px 10px;border-radius:20px;font-size:12px}
+.ticker{background:#111;color:white;overflow:hidden;white-space:nowrap;padding:10px;font-weight:bold;text-align:left}
+.ticker span{display:inline-block;animation:defile 15s linear infinite}
+@keyframes defile{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+.btn-com{background:#b91c1c;color:white;border:none;padding:12px;border-radius:20px;font-weight:bold;cursor:pointer;width:100%}
+.com{border-top:1px solid #eee;padding:10px 0;text-align:left}
+footer{background:#f2f2f2;padding:20px;color:gray;margin-top:30px}
+</style>
+</head>
+<body>
+
+<div class="top"><a href="#" onclick="filtrer('actualite',document.getElementById('btn-actu'));return false">Actualité</a><a href="#" onclick="filtrer('sport',document.getElementById('btn-sport'));return false">Sport</a><a href="#">À propos</a></div>
+
+<!-- COMME GOOGLE -->
+<div class="google">
+<img src="logo.jpg">
+<h1>GLX <span>12</span></h1>
+<p style="color:gray">L'information simple et vraie - Congo Brazzaville</p>
+</div>
+
+<div class="search">
+<span>🔍</span>
+<input id="recherche" placeholder="Recherchez une info... ex: guerre, sport, marché" oninput="chercher()">
+<span>🎤</span>
+</div>
+
+<div class="btns2">
+<button onclick="chercher()">Recherche GLX</button>
+<button onclick="filtrer('actualite',document.getElementById('btn-actu'))">J'ai de la chance</button>
+</div>
+
+<p>Choisissez un domaine :</p>
+<div class="cats">
+<button style="background:#b91c1c" onclick="filtrer('actualite',document.getElementById('btn-actu'))">📰 Actualité</button>
+<button style="background:#2563eb" onclick="filtrer('societe',document.getElementById('btn-soc'))">👥 Société</button>
+<button style="background:#16a34a" onclick="filtrer('economie',document.getElementById('btn-eco'))">💰 Économie</button>
+<button style="background:#ea580c" onclick="filtrer('sport',document.getElementById('btn-sport'))">⚽ Sport</button>
+</div>
+
+<div class="ticker"><span>🔴 FLASH INFO : Vers une 3ème guerre mondiale ? Les pays entrent déjà dans la guerre sans le dire • GLX 12 vous informe • Brazzaville - Congo •</span></div>
+
+<nav>
+<button class="active" onclick="filtrer('tout',this)">Accueil</button>
+<button id="btn-actu" onclick="filtrer('actualite',this)">Actualité</button>
+<button id="btn-soc" onclick="filtrer('societe',this)">Société</button>
+<button id="btn-eco" onclick="filtrer('economie',this)">Économie</button>
+<button id="btn-sport" onclick="filtrer('sport',this)">Sport</button>
+</nav>
+
+<div id="result" style="color:#b91c1c;font-weight:bold;padding:10px"></div>
+
+<div class="box article" data-cat="actualite">
+<span class="tag">ACTUALITÉ</span>
+<h1 style="color:#b91c1c">VERS UNE 3ÈME GUERRE MONDIALE ?</h1>
+<h3>Les pays entrent déjà dans la guerre sans le dire</h3>
+<p><b>Par GLX 12 - Brazzaville</b></p>
+<img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800">
+<p>La guerre entre la Russie et l'Ukraine ne s'arrête pas. Beaucoup de pays sont déjà entrés dans la guerre, mais INDIRECTEMENT, avec des armes, de l'argent et des sanctions.</p>
+<img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800">
+<p>Au Moyen-Orient, la tension est forte. Le président américain Donald Trump essaie de jouer le rôle de calmeur pour éviter une réplique des pays du Golfe.</p>
+<p><b>Personne ne veut une 3ème guerre mondiale. La solution, ce n'est pas plus d'armes, c'est plus de dialogue.</b></p>
+</div>
+
+<div class="box article" data-cat="societe">
+<span class="tag">SOCIÉTÉ</span>
+<h2>👥 Société - Brazzaville</h2>
+<p>Les histoires de quartier, d'école, de marché vont arriver ici.</p>
+<p><i>Aucun article publié pour le moment.</i></p>
+</div>
+
+<div class="box article" data-cat="economie">
+<span class="tag">ÉCONOMIE</span>
+<h2>💰 Économie - Congo</h2>
+<p>Les prix au marché, le business, l'emploi vont arriver ici.</p>
+<p><i>Aucun article publié pour le moment.</i></p>
+</div>
+
+<div class="box article" data-cat="sport">
+<span class="tag">SPORT</span>
+<h2>⚽ Sport - Congo</h2>
+<p>Les matchs, les Diables Rouges vont arriver ici.</p>
+<p><i>Aucun article publié pour le moment.</i></p>
+</div>
+
+<div class="box">
+<h2>💬 Laissez un commentaire</h2>
+<input id="nom" placeholder="Votre nom...">
+<textarea id="msg" rows="3" placeholder="Écrivez votre commentaire ici..."></textarea>
+<button class="btn-com" onclick="envoyer()">Publier mon commentaire</button>
+<div id="liste"></div>
+</div>
+
+<footer>© 2026 GLX 12 - Congo Brazzaville</footer>
+
+<script>
+function filtrer(cat,btn){
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(btn) btn.classList.add('active');
+document.querySelectorAll('.article').forEach(a=>{
+if(cat==='tout' || a.dataset.cat===cat){a.style.display='block'}else{a.style.display='none'}
+});
+document.getElementById('result').innerHTML='';
+window.scrollTo({top:600,behavior:'smooth'});
+}
+function chercher(){
+let mot=document.getElementById('recherche').value.toLowerCase();
+if(!mot){filtrer('tout',document.querySelector('nav button'));return}
+let trouve=0;
+document.querySelectorAll('.article').forEach(a=>{
+if(a.innerText.toLowerCase().includes(mot)){a.style.display='block';trouve++}else{a.style.display='none'}
+});
+document.getElementById('result').innerHTML = trouve ? trouve+' résultat(s) pour "'+mot+'"' : 'Aucun résultat pour "'+mot+'"';
+window.scrollTo({top:600,behavior:'smooth'});
+}
+let coms = JSON.parse(localStorage.getItem('glx_coms') || '[]');
+function afficher(){
+document.getElementById('liste').innerHTML = coms.map(c=>'<div class="com"><b>'+c.nom+'</b><br>'+c.msg+'</div>').join('') || '<p style="color:gray">Aucun commentaire pour le moment. Soyez le premier !</p>';
+}
+function envoyer(){
+let nom=document.getElementById('nom').value || 'Anonyme';
+let msg=document.getElementById('msg').value;
+if(!msg){alert('Écrivez un commentaire d\'abord');return}
+coms.unshift({nom:nom,msg:msg});
+localStorage.setItem('glx_coms',JSON.stringify(coms));
+document.getElementById('msg').value='';
+afficher();
+}
+afficher();
+</script>
+</body>
+</html>
