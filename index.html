@@ -3,116 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLX 12 - Congo Brazzaville</title>
+<title>GLX 12</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#111}
-header{background:#b91c1c;color:white;padding:20px;text-align:center;animation:slideDown 1s}
-header img{width:90px;height:90px;border-radius:50%;object-fit:cover;background:white;animation:zoom 1.5s}
-header h1{margin:5px 0 0;font-size:36px;animation:bouge 2s infinite}
-@keyframes bouge{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
-@keyframes slideDown{from{transform:translateY(-50px);opacity:0}to{transform:translateY(0);opacity:1}}
+body{font-family:Arial,sans-serif;margin:0;background:white;color:#111;text-align:center}
+.top{display:flex;justify-content:flex-end;gap:20px;padding:15px 20px;font-size:14px}
+.top a{color:#111;text-decoration:none}
+.google{margin-top:50px;animation:zoom 1s}
+.google img{width:130px;height:130px;border-radius:50%;object-fit:cover;animation:flotte 3s infinite}
+@keyframes flotte{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes zoom{from{transform:scale(0)}to{transform:scale(1)}}
-.ticker{background:#111;color:white;overflow:hidden;white-space:nowrap;padding:10px;font-weight:bold}
-.ticker span{display:inline-block;animation:defile 15s linear infinite}
-@keyframes defile{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-.welcome{max-width:800px;margin:20px auto;background:white;padding:25px;border-radius:15px;text-align:center;animation:fade 1s}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.welcome img{width:100%;border-radius:10px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:15px}
-.btns button{border:none;padding:14px 20px;border-radius:25px;font-size:16px;font-weight:bold;cursor:pointer;color:white;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-nav{background:#111;display:flex;justify-content:center;gap:8px;padding:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-nav button{background:#333;color:white;border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
-nav button.active{background:#b91c1c}
-.box{max-width:800px;margin:20px auto;background:white;padding:20px;border-radius:10px;animation:fade 0.8s}
-.box img{width:100%;border-radius:10px;transition:0.3s}
-.box img:hover{transform:scale(1.02)}
-.tag{background:#b91c1c;color:white;padding:4px 10px;border-radius:20px;font-size:12px}
-.live{background:red;color:white;padding:4px 12px;border-radius:20px;animation:clignote 1s infinite}
-@keyframes clignote{0%,100%{opacity:1}50%{opacity:0.4}}
-footer{background:#111;color:white;text-align:center;padding:15px;margin-top:20px}
-</style>
-</head>
-<body>
-<header>
-<img src="logo.jpg">
-<h1>GLX 12</h1>
-<p>Site d'information - Congo Brazzaville <span class="live">● EN DIRECT</span></p>
-</header>
-
-<div class="ticker"><span>🔴 FLASH INFO : Vers une 3ème guerre mondiale ? Les pays entrent déjà dans la guerre sans le dire • GLX 12 vous informe en continu • Brazzaville - Congo • Restez connectés •</span></div>
-
-<div class="welcome">
-<h1>👋 BIENVENUE SUR GLX 12</h1>
-<p><b>L'information simple et vraie, pour Brazzaville et le Congo.</b></p>
-<img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800">
-<p>Où voulez-vous aller ? Choisissez un domaine :</p>
-<div class="btns">
-<button style="background:#b91c1c" onclick="filtrer('actualite',document.getElementById('btn-actu'))">📰 Actualité</button>
-<button style="background:#2563eb" onclick="filtrer('societe',document.getElementById('btn-soc'))">👥 Société</button>
-<button style="background:#16a34a" onclick="filtrer('economie',document.getElementById('btn-eco'))">💰 Économie</button>
-<button style="background:#ea580c" onclick="filtrer('sport',document.getElementById('btn-sport'))">⚽ Sport</button>
-</div>
-</div>
-
-<nav>
-<button class="active" onclick="filtrer('tout',this)">Accueil</button>
-<button id="btn-actu" onclick="filtrer('actualite',this)">Actualité</button>
-<button id="btn-soc" onclick="filtrer('societe',this)">Société</button>
-<button id="btn-eco" onclick="filtrer('economie',this)">Économie</button>
-<button id="btn-sport" onclick="filtrer('sport',this)">Sport</button>
-</nav>
-
-<div class="box article" data-cat="actualite">
-<span class="tag">ACTUALITÉ</span>
-<h1 style="color:#b91c1c">VERS UNE 3ÈME GUERRE MONDIALE ?</h1>
-<h3>Les pays entrent déjà dans la guerre sans le dire</h3>
-<p><b>Par GLX 12 - Brazzaville</b></p>
-<img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800">
-<p>La guerre entre la Russie et l'Ukraine ne s'arrête pas. Beaucoup de pays sont déjà entrés dans la guerre, mais INDIRECTEMENT, avec des armes, de l'argent et des sanctions.</p>
-<img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800">
-<p>Au Moyen-Orient, la tension est forte. Le président américain Donald Trump essaie de jouer le rôle de calmeur pour éviter une réplique des pays du Golfe.</p>
-<p><b>Personne ne veut une 3ème guerre mondiale. La solution, ce n'est pas plus d'armes, c'est plus de dialogue.</b></p>
-</div>
-
-<div class="box article" data-cat="societe">
-<span class="tag">SOCIÉTÉ</span>
-<h2>👥 Société - Brazzaville</h2>
-<p>Les histoires de quartier, d'école, de marché vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box article" data-cat="economie">
-<span class="tag">ÉCONOMIE</span>
-<h2>💰 Économie - Congo</h2>
-<p>Les prix au marché, le business, l'emploi vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box article" data-cat="sport">
-<span class="tag">SPORT</span>
-<h2>⚽ Sport - Congo</h2>
-<p>Les matchs, les Diables Rouges vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box">
-<h2>💬 Laissez un commentaire</h2>
-<div id="cusdis_thread" data-host="https://cusdis.com" data-app-id="6b0e5b8a-9c9a-4a1e-8b0e-123456789" data-page-id="article-guerre" data-page-url="https://glx12-info.netlify.app" data-page-title="Vers une 3ème guerre mondiale ?"></div>
-<script async defer src="https://cusdis.com/js/cusdis.es.js"></script>
-</div>
-
-<footer>© 2026 GLX 12 - Congo Brazzaville</footer>
-
-<script>
-function filtrer(cat,btn){
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(btn) btn.classList.add('active');
-document.querySelectorAll('.article').forEach(a=>{
-if(cat==='tout' || a.dataset.cat===cat){a.style.display='block'}else{a.style.display='none'}
-});
-window.scrollTo({top:600,behavior:'smooth'});
-}
-</script>
-</body>
-</html>
+.google h1{font-size:70px;margin:5px 0;color:#b91c1c;letter-spacing:-2px;animation:bouge 2s infinite}
+.google h1 span{color:#111}
+@keyframes bouge{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.search{max-width:580px;margin:20px auto;display:flex;align-items:center;border:1px solid #ddd;border-radius:30px;padding:
