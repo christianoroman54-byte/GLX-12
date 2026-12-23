@@ -9,7 +9,7 @@ supabase_key = os.environ["SUPABASE_SECRET_KEY"]
 print("Secrets OK")
 print("Supabase:", supabase_url)
 
-url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent"
+url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
 
 data = {
     "contents": [{
