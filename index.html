@@ -22,14 +22,14 @@ footer{background:#1565d8;color:white;text-align:center;padding:20px;margin-top:
 <body>
 <header>
 <h1>GLX 12</h1>
-<p>Actualités - RDC & Monde</p>
+<p>Info Congo Brazzaville et Monde</p>
 </header>
 <nav><b>Accueil</b><b>Politique</b><b>Sport</b><b>Culture</b><b>Économie</b></nav>
 <div class="box">
 <h2>Derniers articles</h2>
 <div id="articles">Chargement...</div>
 </div>
-<footer>© 2026 GLX 12</footer>
+<footer>© 2026 GLX 12 - Info Congo Brazzaville et Monde</footer>
 <script>
 const SUPABASE_URL = "https://xjqaflbhitcwoozolkba.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcWFmbGJoaXRjd29vem9sa2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNTc1MzAsImV4cCI6MjExMzYzMzUzMH0.1Hgp3G-Ll3b7P3IGwnEp9yRBUlWYZdO2HIJ2HEMQqPc";
@@ -41,8 +41,8 @@ fetch(SUPABASE_URL + "/rest/v1/Article?select=*&order=id.desc", { headers: { "ap
   box.innerHTML = "";
   data.forEach(function(a){
     var titre = a.Titre || a.title || "Sans titre";
-    var texte = a.Contenu || a.excerpt || a.Description || a.description || "";
-    var image = a.Image || a.image || a.Photo || "";
+    var texte = a.Contenu || a.excerpt || a.Description || "";
+    var image = a.Image || a.image || "";
     var imgHtml = image ? '<img src="' + image + '">' : '';
     box.innerHTML += '<div class="card">' + imgHtml + '<h3>' + titre + '</h3><p>' + texte + '</p></div>';
   });
