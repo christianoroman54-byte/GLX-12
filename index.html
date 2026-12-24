@@ -31,8 +31,8 @@ header p{color:#facc15;margin:5px 0 0}
 </div>
 
 <script>
-const SUPABASE_URL = "MET_TON_PROJECT_URL_ICI";
-const SUPABASE_KEY = "MET_TA_CLE_ANON_ICI";
+const SUPABASE_URL = = "https://xjqaflbhitcwoozolkba.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcWFmbGJoaXRjd29vem9sa2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNTc1MzAsImV4cCI6MjExMzYzMzUzMH0.1Hgp3G-Ll3b7P3IGwnEp9yRBUlWYZdO2HIJ2HEMQqPc";
 
 async function load(){
   const res = await fetch(SUPABASE_URL + "/rest/v1/articles?select=*&order=created_at.desc", {
