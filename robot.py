@@ -51,7 +51,7 @@ if not title or not content:
 
 print("Titre:", title)
 
-# --- 2. ESSAYER TOUS LES NOMS DE COLONNES POSSIBLES ---
+# --- 2. ENVOYER AVEC LES VRAIS NOMS DE COLONNES ---
 headers = {
     "apikey": SUPABASE_KEY,
     "Authorization": f"Bearer {SUPABASE_KEY}",
@@ -59,31 +59,24 @@ headers = {
     "Prefer": "return=representation"
 }
 
-payloads = [
-    {"title": title, "content": content},
-    {"title": title, "body": content},
-    {"title": title, "description": content},
-    {"titre": title, "contenu": content},
-    {"title": title},
-    {"titre": title},
-]
+payload = {
+    "Titre": title,
+    "contenu": content,
+    "catégorie": "Actualités",
+    "image": "https://images.unsplash.com/photo-1504711434969-e33886168f5c"
+}
 
-ok = False
-for payload in payloads:
-    print(f"Essai colonnes: {list(payload.keys())}")
-    resp = requests.post(
-        f"{SUPABASE_URL}/rest/v1/Article",
-        headers=headers,
-        json=payload,
-        timeout=30
-    )
-    print("Supabase status:", resp.status_code)
-    print(resp.text[:500])
-    if resp.status_code in (200, 201):
-        ok = True
-        break
+resp = requests.post(
+    f"{SUPABASE_URL}/rest/v1/Article",
+    headers=headers,
+    json=payload,
+    timeout=30
+)
 
-if not ok:
-    raise SystemExit("ERREUR Supabase: aucune combinaison de colonnes n'a marche")
+print("Supabase status:", resp.status_code)
+print(resp.text[:1000])
+
+if resp.status_code not in (200, 201):
+    raise SystemExit(f"ERREUR Supabase: {resp.status_code}")
 
 print("OK - Article publie !")
