@@ -3,209 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLX 12</title>
+<title>GLX 12 - Congo Brazzaville</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#C4A484;;color:#111;text-align:center}
-.top{display:flex;justify-content:flex-end;gap:20px;padding:15px 20px;font-size:14px}
-.top a{color:#111;text-decoration:none}
-.google{margin-top:60px;animation:zoom 1s}
-.google img{width:130px;height:130px;border-radius:50%;object-fit:cover}
-.google h1{font-size:70px;margin:5px 0;color:#b91c1c;letter-spacing:-2px}
-.google h1 span{color:#111}
-@keyframes zoom{from{transform:scale(0)}to{transform:scale(1)}}
-.search{max-width:580px;margin:20px auto;display:flex;align-items:center;border:1px solid #ddd;border-radius:30px;padding:12px 20px;box-shadow:0 2px 8px #ddd}
-.search input{border:none;outline:none;width:100%;font-size:17px;padding:5px}
-.btns2{margin:20px}
-.btns2 button{background:#f8f9fa;border:1px solid #f8f9fa;padding:12px 22px;border-radius:5px;margin:5px;cursor:pointer;font-size:14px}
-.btns2 button:hover{border:1px solid #ddd;box-shadow:0 1px 5px #ddd}
-.cats{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px}
-.cats button{border:none;padding:12px 20px;border-radius:25px;color:white;font-weight:bold;cursor:pointer;font-size:15px}
-nav{background:#111;display:flex;justify-content:center;gap:8px;padding:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
-nav button{background:#333;color:white;border:none;padding:10px 16px;border-radius:20px;font-weight:bold;cursor:pointer}
-nav button.active{background:#b91c1c}
-.box{max-width:800px;margin:20px auto;background:transparent;padding:20px;border-radius:10px;text-align:left;box-shadow:0 2px 10px #eee}
-.box img{width:100%;border-radius:10px}
-.tag{background:#b91c1c;color:white;padding:4px 10px;border-radius:20px;font-size:12px}
-.ticker{background:#111;color:white;overflow:hidden;white-space:nowrap;padding:10px;font-weight:bold;text-align:left}
-.ticker span{display:inline-block;animation:defile 15s linear infinite}
-@keyframes defile{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-input,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
-.btn-com{background:#b91c1c;color:white;border:none;padding:12px;border-radius:20px;font-weight:bold;cursor:pointer;width:100%}
-.com{border-top:1px solid #eee;padding:10px 0;text-align:left}
-footer{background:#f2f2f2;padding:20px;color:gray;margin-top:30px}
-</style> <style>
-#HCB_comment_box img{max-width:25px !important;height:auto !important}
-#HCB_comment_box input,#HCB_comment_box textarea{width:100% !important}
+* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+body { background:#F2F3F5; color:#111; }
+header { background:#0F1E3D; color:white; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
+.logo { display:flex; align-items:center; gap:10px; font-weight:900; font-size:22px; }
+.logo span { background:#FF6B00; color:white; padding:6px 10px; border-radius:8px; }
+nav a { color:white; text-decoration:none; margin-left:18px; font-weight:bold; font-size:14px; }
+.hero { background:linear-gradient(135deg,#0F1E3D,#1A3A7A); color:white; padding:40px 20px; text-align:center; }
+.hero h1 { font-size:32px; margin-bottom:10px; }
+.hero p { opacity:0.85; font-size:16px; }
+.hero .btn { display:inline-block; margin-top:18px; background:#FF6B00; color:white; padding:12px 22px; border-radius:30px; text-decoration:none; font-weight:bold; }
+.container { max-width:1100px; margin:0 auto; padding:20px; }
+.section-title { font-size:22px; margin:10px 0 18px; border-left:5px solid #FF6B00; padding-left:10px; }
+.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.card { background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.08); display:flex; flex-direction:column; }
+.card img { width:100%; height:180px; object-fit:cover; }
+.card-body { padding:16px; display:flex; flex-direction:column; flex:1; }
+.badge { background:#E8F5E9; color:#1B7A2E; font-size:12px; font-weight:bold; padding:5px 9px; border-radius:20px; width:fit-content; margin-bottom:10px; }
+.card h3 { font-size:18px; line-height:1.3; margin-bottom:8px; }
+.card p { font-size:14px; color:#555; line-height:1.5; flex:1; }
+.date { font-size:12px; color:#888; margin:10px 0; }
+.read { color:#FF6B00; font-weight:bold; text-decoration:none; font-size:14px; }
+footer { background:#0F1E3D; color:white; text-align:center; padding:20px; margin-top:30px; font-size:13px; }
+@media(max-width:800px){ .grid{grid-template-columns:1fr 1fr;} nav{display:none;} .hero h1{font-size:26px;} }
+@media(max-width:520px){ .grid{grid-template-columns:1fr;} }
 </style>
 </head>
 <body>
-  <script>
-fetch("https://xjqaflbhitcwoozolkba.supabase.co/rest/v1/Article?select=*&order=id.desc", {
-  headers: {
-    "apikey": "sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd",
-    "Authorization": "Bearer sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd"
-  }
-})
-.then(r => r.json())
-.then(articles => {
-  if (!articles.length) return;
-  const zone = document.createElement("section");
-  zone.style.cssText = "max-width:900px;margin:20px auto;padding:0 16px;font-family:Arial";
-  zone.innerHTML = "<h2>Derniers articles</h2>" + articles.map(a =>
-    `<article style="border-bottom:1px solid #ddd;padding:16px 0">
-       <h3>${a.titre || a.Titre || a.title || "Sans titre"}</h3>
-       <small>${new Date(a.created_at || a["créé_à"] || Date.now()).toLocaleString("fr-FR")}</small>
-       <p>${a.contenu || a.Contenu || ""}</p>
-     </article>`).join("");
-  document.body.prepend(zone);
-});
-  </script><script>
-setTimeout(() => {
-  document.querySelectorAll("section").forEach(s => {
-    if (s.textContent.includes("Derniers articles")) s.remove();
-  });
-  fetch("https://xjqaflbhitcwoozolkba.supabase.co/rest/v1/Article?select=*&order=id.desc", {
-    headers: {
-      "apikey": "sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd",
-      "Authorization": "Bearer sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd"
-    }
-  })
-  .then(r => r.json())
-  .then(articles => {
-    const zone = document.createElement("section");
-    zone.style.cssText = "max-width:900px;margin:24px auto;padding:0 16px;font-family:Arial";
-    zone.innerHTML = articles.map(a => `
-      <article style="background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:24px">
-        ${a.image ? `<img src="${a.image}" style="width:100%;height:260px;object-fit:cover;display:block">` : ""}
-        <div style="padding:18px">
-          <span style="background:#c00;color:#fff;padding:3px 10px;border-radius:20px;font-size:13px">${a.categorie || "Actualité"}</span>
-          <h2 style="margin:12px 0 8px;font-size:24px;line-height:1.3">${a.Titre || a.titre || ""}</h2>
-          <small style="color:#777">${new Date(a.created_at).toLocaleString("fr-FR")}</small>
-          <p style="margin-top:12px;line-height:1.6;color:#333">${a.contenu || ""}</p>
-        </div>
-      </article>`).join("");
-    const nav = document.querySelector("nav") || document.querySelector("header");
-    if (nav) nav.after(zone); else document.body.prepend(zone);
-  });
-}, 800);
-  </script>
 
-<div class="top"><a href="#" onclick="filtrer('actualite',document.getElementById('btn-actu'));return false">Actualité</a><a href="#" onclick="filtrer('sport',document.getElementById('btn-sport'));return false">Sport</a><a href="#">À propos</a></div>
+<header>
+  <div class="logo"><span>GLX</span> 12</div>
+  <nav><a href="#">Accueil</a><a href="#">Actualités</a><a href="#">Sport</a><a href="#">Culture</a></nav>
+</header>
 
-<!-- COMME GOOGLE -->
-<div class="google">
-<img src="logo.jpg">
-<h1>GLX <span>12</span></h1>
-<p style="color:gray">L'information simple et vraie - Congo Brazzaville</p>
+<div class="hero">
+  <h1>L'info du Congo, en direct de Brazzaville</h1>
+  <p>Actualités, sport, culture, économie - tout ce qu'il faut savoir, en français simple.</p>
+  <a class="btn" href="#articles">Voir les articles ↓</a>
 </div>
 
-<div class="search">
-<span>🔍</span>
-<input id="recherche" placeholder="Recherchez une info... ex: guerre, sport, marché" oninput="chercher()">
-<span>🎤</span>
+<div class="container" id="articles">
+  <h2 class="section-title">Derniers articles</h2>
+  <div class="grid" id="grid"><p>Chargement des articles...</p></div>
 </div>
 
-<div class="btns2">
-<button onclick="chercher()">Recherche GLX</button>
-<button onclick="filtrer('actualite',document.getElementById('btn-actu'))">J'ai de la chance</button>
-</div>
-
-<p>Choisissez un domaine :</p>
-<div class="cats">
-<button style="background:#b91c1c" onclick="filtrer('actualite',document.getElementById('btn-actu'))">📰 Actualité</button>
-<button style="background:#2563eb" onclick="filtrer('societe',document.getElementById('btn-soc'))">👥 Société</button>
-<button style="background:#16a34a" onclick="filtrer('economie',document.getElementById('btn-eco'))">💰 Économie</button>
-<button style="background:#ea580c" onclick="filtrer('sport',document.getElementById('btn-sport'))">⚽ Sport</button>
-</div>
-
-<div class="ticker"><span>🔴 FLASH INFO : Vers une 3ème guerre mondiale ? Les pays entrent déjà dans la guerre sans le dire • GLX 12 vous informe • Brazzaville - Congo •</span></div>
-
-<nav>
-<button class="active" onclick="filtrer('tout',this)">Accueil</button>
-<button id="btn-actu" onclick="filtrer('actualite',this)">Actualité</button>
-<button id="btn-soc" onclick="filtrer('societe',this)">Société</button>
-<button id="btn-eco" onclick="filtrer('economie',this)">Économie</button>
-<button id="btn-sport" onclick="filtrer('sport',this)">Sport</button>
-</nav>
-
-<div id="result" style="color:#b91c1c;font-weight:bold;padding:10px"></div>
-
-<div class="box article" data-cat="actualite">
-<span class="tag">ACTUALITÉ</span>
-<h1 style="color:#b91c1c">VERS UNE 3ÈME GUERRE MONDIALE ?</h1>
-<h3>Les pays entrent déjà dans la guerre sans le dire</h3>
-<p><b>Par GLX 12 - Brazzaville</b></p>
-<img src="https://images.unsplash.com/photo-1541872703-74c5e44368f9?w=800">
-<p>La guerre entre la Russie et l'Ukraine ne s'arrête pas. Beaucoup de pays sont déjà entrés dans la guerre, mais INDIRECTEMENT, avec des armes, de l'argent et des sanctions.</p>
-<img src="https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=800">
-<p>Au Moyen-Orient, la tension est forte. Le président américain Donald Trump essaie de jouer le rôle de calmeur pour éviter une réplique des pays du Golfe.</p>
-<p><b>Personne ne veut une 3ème guerre mondiale. La solution, ce n'est pas plus d'armes, c'est plus de dialogue.</b></p>
-</div>
-
-<div class="box article" data-cat="societe">
-<span class="tag">SOCIÉTÉ</span>
-<h2>👥 Société - Brazzaville</h2>
-<p>Les histoires de quartier, d'école, de marché vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box article" data-cat="economie">
-<span class="tag">ÉCONOMIE</span>
-<h2>💰 Économie - Congo</h2>
-<p>Les prix au marché, le business, l'emploi vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box article" data-cat="sport">
-<span class="tag">SPORT</span>
-<h2>⚽ Sport - Congo</h2>
-<p>Les matchs, les Diables Rouges vont arriver ici.</p>
-<p><i>Aucun article publié pour le moment.</i></p>
-</div>
-
-<div class="box" style="text-align:left">
-<h2>💬 Laissez un commentaire</h2>
-<div id="HCB_comment_box"><a href="http://www.htmlcommentbox.com">Comment Box</a> is loading comments...</div>
-<link rel="stylesheet" type="text/css" href="https://www.htmlcommentbox.com/static/skins/bootstrap/twitter-bootstrap.css?v=0" />
-<script type="text/javascript" id="hcb">if(!window.hcb_user){hcb_user={};} (function(){var s=document.createElement("script"), l=hcb_user.PAGE || (""+window.location).replace(/'/g,"%27"), h="https://www.htmlcommentbox.com";s.setAttribute("type","text/javascript");s.setAttribute("src", h+"/jread?page="+encodeURIComponent(l).replace("+","%2B")+"&mod=%241%24wq1rdBcg%24zT5x7Z3XjY9x9Z3XjY9x9&opts=16798&num=10&ts=1710000000000");if (typeof s!="undefined") document.getElementsByTagName("head")[0].appendChild(s);})();</script>
-</div>
-
-<footer>© 2026 GLX 12 - Congo Brazzaville</footer>
+<footer>© 2026 GLX 12 - Congo Brazzaville | Tous droits réservés</footer>
 
 <script>
-function filtrer(cat,btn){
-document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-if(btn) btn.classList.add('active');
-document.querySelectorAll('.article').forEach(a=>{
-if(cat==='tout' || a.dataset.cat===cat){a.style.display='block'}else{a.style.display='none'}
-});
-document.getElementById('result').innerHTML='';
-window.scrollTo({top:600,behavior:'smooth'});
+const SUPABASE_URL = "COLLE_TON_PROJECT_URL_ICI";
+const SUPABASE_ANON_KEY = "COLLE_TA_CLE_ANON_ICI";
+
+async function load(){
+  try{
+    const res = await fetch(SUPABASE_URL + "/rest/v1/Article?select=*", {
+      headers:{ "apikey": SUPABASE_ANON_KEY, "Authorization":"Bearer "+SUPABASE_ANON_KEY }
+    });
+    let data = await res.json();
+    // Trier du plus récent au plus ancien
+    data.sort((a,b)=> new Date(b["créé_à"]||b.created_at||0) - new Date(a["créé_à"]||a.created_at||0));
+    const grid = document.getElementById("grid");
+    if(!data.length){ grid.innerHTML="<p>Aucun article pour le moment.</p>"; return; }
+    grid.innerHTML = data.map(a=>{
+      const titre = a.Titre || a.titre || a.title || "Sans titre";
+      const texte = (a.contenu || a.content || "").substring(0,140) + "...";
+      const img = a.image || "https://images.unsplash.com/photo-1504711434969-e33886168f5c";
+      const date = a["créé_à"] ? new Date(a["créé_à"]).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}) : "";
+      return `<article class="card">
+        <img src="${img}">
+        <div class="card-body">
+          <span class="badge">ACTUALITÉ</span>
+          <h3>${titre}</h3>
+          <p>${texte}</p>
+          <div class="date">${date}</div>
+          <a class="read" href="#">Lire la suite →</a>
+        </div>
+      </article>`;
+    }).join("");
+  }catch(e){ document.getElementById("grid").innerHTML="<p>Impossible de charger les articles.</p>"; }
 }
-function chercher(){
-let mot=document.getElementById('recherche').value.toLowerCase();
-if(!mot){filtrer('tout',document.querySelector('nav button'));return}
-let trouve=0;
-document.querySelectorAll('.article').forEach(a=>{
-if(a.innerText.toLowerCase().includes(mot)){a.style.display='block';trouve++}else{a.style.display='none'}
-});
-document.getElementById('result').innerHTML = trouve ? trouve+' résultat(s) pour "'+mot+'"' : 'Aucun résultat pour "'+mot+'"';
-window.scrollTo({top:600,behavior:'smooth'});
-}
-let coms = JSON.parse(localStorage.getItem('glx_coms') || '[]');
-function afficher(){
-document.getElementById('liste').innerHTML = coms.map(c=>'<div class="com"><b>'+c.nom+'</b><br>'+c.msg+'</div>').join('') || '<p style="color:gray">Aucun commentaire pour le moment. Soyez le premier !</p>';
-}
-function envoyer(){
-let nom=document.getElementById('nom').value || 'Anonyme';
-let msg=document.getElementById('msg').value;
-if(!msg){alert('Écrivez un commentaire d\'abord');return}
-coms.unshift({nom:nom,msg:msg});
-localStorage.setItem('glx_coms',JSON.stringify(coms));
-document.getElementById('msg').value='';
-afficher();
-}
-afficher();
+load();
 </script>
 </body>
 </html>
