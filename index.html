@@ -3,28 +3,46 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLX 12 - Actualités</title>
+<title>GLX 12</title>
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;margin:0;background:#f8fafc;color:#111}
-header{background:#0a1128;color:white;padding:18px 15px}
-.top{max-width:1150px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo-box{display:flex;align-items:center;gap:12px}
-.logo{width:58px;height:58px;background:#facc15;color:#0a1128;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15px;line-height:1;text-align:center}
-.top h1{margin:0;font-size:30px;letter-spacing:1px}
-.top p{margin:0;color:#facc15;font-size:13px}
-.search{flex:1;max-width:380px;display:flex;background:white;border-radius:30px;overflow:hidden}
-.search input{flex:1;border:0;padding:12px 15px;outline:none;font-size:14px}
-.search button{border:0;background:#facc15;padding:0 18px;font-weight:bold;cursor:pointer}
-nav{background:#facc15;position:sticky;top:0;z-index:10}
-.nav-in{max-width:1150px;margin:auto;display:flex;gap:5px;overflow-x:auto;padding:8px}
-.nav-in button{border:0;background:transparent;padding:9px 16px;border-radius:20px;font-weight:bold;cursor:pointer;white-space:nowrap}
-.nav-in button.active{background:#0a1128;color:#facc15}
-.hero{max-width:1150px;margin:18px auto;padding:28px 20px;background:linear-gradient(120deg,#0a1128,#1e3a8a);color:white;border-radius:16px;text-align:left}
-.hero h2{margin:0;font-size:28px}
-.hero p{color:#cbd5e1}
-.hero span{background:#facc15;color:#111;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
-.container{max-width:1150px;margin:20px auto;padding:0 15px}
-.container h2{font-size:22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.card{background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.
+body{font-family:Arial,sans-serif;margin:0;background:#eef2f7}
+header{background:#1565d8;color:white;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:36px}
+header p{margin:8px 0 0;opacity:.9}
+nav{background:white;text-align:center;padding:12px;box-shadow:0 2px 5px rgba(0,0,0,.1)}
+nav b{margin:0 10px;color:#1565d8}
+.box{max-width:1000px;margin:20px auto;padding:0 15px}
+.card{background:white;border-radius:10px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card h3{margin:0 0 8px;color:#111}
+.card p{margin:0;color:#555;line-height:1.5}
+footer{background:#1565d8;color:white;text-align:center;padding:20px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>GLX 12</h1>
+<p>Actualités - RDC & Monde</p>
+</header>
+<nav><b>Accueil</b><b>Politique</b><b>Sport</b><b>Culture</b><b>Économie</b></nav>
+<div class="box">
+<h2>Derniers articles</h2>
+<div id="articles">Chargement...</div>
+</div>
+<footer>© 2026 GLX 12</footer>
+<script>
+const SUPABASE_URL = "COLLE_TON_URL_ICI";
+const SUPABASE_KEY = "COLLE_TA_CLE_ICI";
+fetch(SUPABASE_URL + "/rest/v1/articles?select=*&order=created_at.desc", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+.then(r => r.json())
+.then(data => {
+  var box = document.getElementById("articles");
+  if(!data || data.length === 0){ box.innerHTML = "Aucun article pour le moment."; return; }
+  box.innerHTML = "";
+  data.forEach(function(a){
+    box.innerHTML += '<div class="card"><h3>' + (a.title || "") + '</h3><p>' + (a.excerpt || "") + '</p></div>';
+  });
+})
+.catch(function(){ document.getElementById("articles").innerHTML = "Erreur de chargement."; });
+</script>
+</body>
+</html>
