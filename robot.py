@@ -1,65 +1,68 @@
-import os, json, time, urllib.request, urllib.error
+import os
+import requests
+import json
 
-gemini_key = os.environ["GEMINI_API_KEY"]
-supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
-supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_KEY") or ""
-
-prompt = (
-    "Ecris un article d'actualite du Congo (Brazzaville et RDC) pour le journal GLX-12. "
-    "Choisis un sujet different a chaque fois. "
-    "Reponds UNIQUEMENT avec un objet JSON valide, sans texte autour, avec ces champs : "
-    "titre (court, sans point final), "
-    "contenu (4 a 6 phrases), "
-    "categorie (une seule parmi : Actualite, Politique, Societe, Sport, Culture, Economie), "
-    "mot_image (un seul mot en anglais pour trouver une photo, par exemple : football, market, river, city, music, school)"
+# --- 1. CLES ---
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY") or ""
+SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
+SUPABASE_KEY = (
+    os.environ.get("SUPABASE_SECRET_KEY")
+    or os.environ.get("SUPABASE_SERVICE_ROLE_KEY")
+    or os.environ.get("SUPABASE_KEY")
+    or ""
 )
 
-url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent"
-data = {"contents": [{"parts": [{"text": prompt}]}]}
+print("SUPABASE_URL present:", bool(SUPABASE_URL))
+print("SUPABASE_KEY present:", bool(SUPABASE_KEY), "len:", len(SUPABASE_KEY))
+print("GEMINI_KEY present:", bool(GEMINI_API_KEY))
 
-texte = None
-for essai in range(1, 6):
-    try:
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(data).encode(),
-            headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
-            method="POST",
-        )
-        with urllib.request.urlopen(req) as r:
-            resultat = json.load(r)
-        texte = resultat["candidates"][0]["content"]["parts"][0]["text"]
-        break
-    except urllib.error.HTTPError as e:
-        print("Essai", essai, "Google occupe, code", e.code)
-        if essai == 5:
-            raise
-        time.sleep(20)
+if not GEMINI_API_KEY:
+    raise SystemExit("ERREUR: GEMINI_API_KEY manquant dans les secrets 【entity-GitHub¦canonical_name=GitHub】")
+if not SUPABASE_URL or not SUPABASE_KEY:
+    raise SystemExit("ERREUR: SUPABASE_URL ou SUPABASE_SECRET_KEY manquant")
 
-texte = texte.strip().replace("```json", "").replace("```", "").strip()
-article = json.loads(texte)
-print("Article :", article)
+# --- 2. GENERER L'ARTICLE AVEC GEMINI ---
+prompt = "Ecris un article de blog court, interessant et actuel en francais, avec un titre accrocheur. Format: TITRE sur la premiere ligne, puis le contenu."
 
-mot = article.get("mot_image", "congo").strip().replace(" ", "")
-image = "https://loremflickr.com/1200/700/" + mot
+url_gemini = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_API_KEY}"
 
-payload = {
-    "Titre": article["titre"],
-    "contenu": article["contenu"],
-    "categorie": article.get("categorie", "Actualite"),
-    "image": image,
+r = requests.post(url_gemini, json={
+    "contents": [{"parts": [{"text": prompt}]}]
+}, timeout=60)
+
+print("Gemini status:", r.status_code)
+if r.status_code != 200:
+    print(r.text[:1000])
+    raise SystemExit("ERREUR Gemini")
+
+text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+lines = [l.strip() for l in text.split("\n") if l.strip()]
+title = lines[0].replace("#", "").strip()[:200]
+content = "\n".join(lines[1:]).strip() or text
+
+print("Titre:", title)
+
+# --- 3. ENVOYER DANS SUPABASE ---
+headers = {
+    "apikey": SUPABASE_KEY,
+    "Authorization": f"Bearer {SUPABASE_KEY}",
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
 }
 
-req2 = urllib.request.Request(
-    supabase_url + "/rest/v1/Article",
-    data=json.dumps(payload).encode(),
-    headers={
-        "Content-Type": "application/json",
-        "apikey": supabase_key,
-        "Authorization": "Bearer " + supabase_key,
-        "Prefer": "return=representation",
-    },
-    method="POST",
+payload = {"title": title, "content": content}
+
+resp = requests.post(
+    f"{SUPABASE_URL}/rest/v1/Article",
+    headers=headers,
+    json=payload,
+    timeout=30
 )
-with urllib.request.urlopen(req2) as r:
-    print("SUPABASE OK :", r.read().decode())
+
+print("Supabase status:", resp.status_code)
+print(resp.text[:1000])
+
+if resp.status_code not in (200, 201):
+    raise SystemExit(f"ERREUR Supabase: {resp.status_code}")
+
+print("OK - Article publie !")
