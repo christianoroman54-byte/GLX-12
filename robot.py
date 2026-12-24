@@ -1,6 +1,7 @@
 import os
 import requests
 import time
+import random
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY") or ""
 SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
@@ -14,7 +15,21 @@ SUPABASE_KEY = (
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise SystemExit("ERREUR: SUPABASE manquant")
 
-# --- 1. GEMINI OU SECOURS ---
+# --- SUJETS DIFFERENTS A CHAQUE FOIS ---
+sujets = [
+    "le sport au Congo et en Afrique",
+    "la technologie et les telephones en Afrique",
+    "la musique congolaise et africaine",
+    "la cuisine congolaise et africaine",
+    "les jeunes et les reseaux sociaux en Afrique",
+    "l'economie et l'entrepreneuriat au Congo",
+    "la sante et le bien-etre au quotidien",
+    "le football et la CAN",
+]
+sujet = random.choice(sujets)
+print("Sujet choisi:", sujet)
+
+# --- 1. GEMINI ---
 title = ""
 content = ""
 models = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-2.0-flash-lite"]
@@ -24,7 +39,7 @@ for model in models:
         print(f"Essai modele: {model}")
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
         r = requests.post(url, json={
-            "contents": [{"parts": [{"text": "Ecris un article de blog court et interessant en francais. TITRE sur la premiere ligne, puis le contenu."}]}]
+            "contents": [{"parts": [{"text": f"Ecris un article de blog court, interessant et original en francais sur : {sujet}. TITRE sur la premiere ligne, puis le contenu. Ne repete pas un article classique."}]}]
         }, timeout=60)
         print(f"{model} status: {r.status_code}")
         if r.status_code == 200:
@@ -38,20 +53,22 @@ for model in models:
         print(f"Erreur {model}: {e}")
         continue
 
+# --- 2. SECOURS VARIES ---
 if not title or not content:
-    print("Gemini indisponible, utilisation article de secours")
-    title = "Les actualites du jour et les tendances a suivre"
-    content = (
-        "Dans un monde qui change vite, rester informe est essentiel. "
-        "La technologie, le sport, la culture et l'economie evoluent chaque jour. "
-        "Dans cet article, nous vous proposons un resume clair des tendances du moment, "
-        "avec des conseils pratiques pour rester a jour et prendre les bonnes decisions. "
-        "Restez connecte pour plus d'articles."
-    )
+    print("Gemini indisponible, utilisation article de secours varie")
+    secours = [
+        ("Le sport change la vie des jeunes au Congo", "Le sport n'est pas seulement un jeu. Au Congo, il rassemble les quartiers, donne de la discipline aux jeunes et cree des opportunites. Que ce soit le football, le basket ou la boxe, le sport apprend a se depasser et a travailler en equipe."),
+        ("Pourquoi nos telephones sont devenus indispensables", "Aujourd'hui, le telephone sert a tout : appeler, apprendre, vendre, se divertir. En Afrique, il a change la vie de millions de personnes. Il permet de suivre l'actualite, de monter un petit business et de rester connecte avec la famille."),
+        ("La musique congolaise, une fierte qui voyage", "La rumba, le ndombolo, l'afrobeats... La musique congolaise fait danser le monde entier. Elle raconte nos histoires, nos joies et nos luttes. De Kinshasa a Brazzaville, les artistes portent haut la culture du pays."),
+        ("La cuisine congolaise, un tresor a decouvrir", "Saka-saka, poulet mayo, poisson braise, fufu... La cuisine congolaise est riche et genereuse. Chaque plat raconte une histoire de famille et de partage. C'est une cuisine qui rassemble autour de la table."),
+        ("Les reseaux sociaux, une chance pour les jeunes", "Les reseaux sociaux permettent aux jeunes de montrer leur talent, de vendre, d'apprendre et de se faire connaitre. Bien utilises, ils peuvent devenir un vrai outil de reussite et pas seulement un passe-temps."),
+        ("Entreprendre au Congo, c'est possible", "De plus en plus de jeunes au Congo lancent leur petit business : vente en ligne, coiffure, photo, nourriture. Avec de la patience et du travail, une petite idee peut devenir une grande activite."),
+    ]
+    title, content = random.choice(secours)
 
 print("Titre:", title)
 
-# --- 2. ENVOYER AVEC LES VRAIS NOMS DE COLONNES ---
+# --- 3. ENVOYER ---
 headers = {
     "apikey": SUPABASE_KEY,
     "Authorization": f"Bearer {SUPABASE_KEY}",
@@ -62,7 +79,6 @@ headers = {
 payload = {
     "Titre": title,
     "contenu": content,
-    
     "image": "https://images.unsplash.com/photo-1504711434969-e33886168f5c"
 }
 
