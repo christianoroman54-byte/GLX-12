@@ -2,7 +2,7 @@ import os, json, time, urllib.request, urllib.error
 
 gemini_key = os.environ["GEMINI_API_KEY"]
 supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
-supabase_key = os.environ["SUPABASE_SECRET_KEY"]
+supabase_key = os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or os.environ.get("SUPABASE_KEY") or ""
 
 prompt = (
     "Ecris un article d'actualite du Congo (Brazzaville et RDC) pour le journal GLX-12. "
