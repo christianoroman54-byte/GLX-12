@@ -4,7 +4,7 @@ gemini_key = os.environ["GEMINI_API_KEY"]
 supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
 supabase_key = os.environ["SUPABASE_SECRET_KEY"]
 
-url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
+url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 data = {"contents": [{"parts": [{"text": "Ecris un court article d'actualite du Congo pour GLX-12. Premiere ligne: le titre. Ensuite le texte. 120 mots maximum."}]}]}
 req = urllib.request.Request(url, data=json.dumps(data).encode(), headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key}, method="POST")
 with urllib.request.urlopen(req) as r:
