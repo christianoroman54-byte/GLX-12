@@ -39,6 +39,27 @@ footer{background:#f2f2f2;padding:20px;color:gray;margin-top:30px}
 </style>
 </head>
 <body>
+  <script>
+fetch("https://xjqaflbhitcwoozolkba.supabase.co/rest/v1/Article?select=*&order=id.desc", {
+  headers: {
+    "apikey": "sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd",
+    "Authorization": "Bearer sb_publishable_7AwGNEvLdnhMCN-sdXPwRw_IWNjnmHd"
+  }
+})
+.then(r => r.json())
+.then(articles => {
+  if (!articles.length) return;
+  const zone = document.createElement("section");
+  zone.style.cssText = "max-width:900px;margin:20px auto;padding:0 16px;font-family:Arial";
+  zone.innerHTML = "<h2>Derniers articles</h2>" + articles.map(a =>
+    `<article style="border-bottom:1px solid #ddd;padding:16px 0">
+       <h3>${a.titre || a.Titre || a.title || "Sans titre"}</h3>
+       <small>${new Date(a.created_at || a["créé_à"] || Date.now()).toLocaleString("fr-FR")}</small>
+       <p>${a.contenu || a.Contenu || ""}</p>
+     </article>`).join("");
+  document.body.prepend(zone);
+});
+  </script>
 
 <div class="top"><a href="#" onclick="filtrer('actualite',document.getElementById('btn-actu'));return false">Actualité</a><a href="#" onclick="filtrer('sport',document.getElementById('btn-sport'));return false">Sport</a><a href="#">À propos</a></div>
 
