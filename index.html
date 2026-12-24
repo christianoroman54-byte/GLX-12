@@ -3,52 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLX - Actualités</title>
+<title>GLX 12 - Actualités</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#111}
-header{background:#0f172a;color:white;padding:20px;text-align:center}
-header h1{margin:0;font-size:32px}
-header p{color:#facc15;margin:5px 0 0}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;background:#f1f5f9;color:#111}
+header{background:#0f172a;color:white;padding:25px 15px;text-align:center}
+.logo{width:70px;height:70px;background:#facc15;color:#0f172a;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;margin:0 auto 10px}
+header h1{margin:0;font-size:34px;letter-spacing:1px}
+header p{color:#facc15;margin:8px 0 0;font-size:15px}
+nav{background:#1e293b;color:white;text-align:center;padding:10px;font-size:14px}
+nav span{margin:0 10px}
+.hero{max-width:1100px;margin:20px auto;padding:20px;background:white;border-radius:12px;text-align:center}
+.hero h2{margin:0;font-size:24px}
+.hero p{color:#555}
 .container{max-width:1100px;margin:20px auto;padding:0 15px}
+.container h2{font-size:22px;border-left:5px solid #facc15;padding-left:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
-.card img{width:100%;height:180px;object-fit:cover}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.08)}
+.card img{width:100%;height:190px;object-fit:cover}
 .card div{padding:15px}
-.card h2{font-size:18px;margin:0 0 8px}
-.card p{font-size:14px;color:#555}
+.badge{background:#facc15;color:#111;font-size:11px;font-weight:bold;padding:4px 8px;border-radius:20px}
+.card h3{font-size:18px;margin:10px 0 8px;line-height:1.3}
+.card p{font-size:14px;color:#555;line-height:1.5}
 .card span{font-size:12px;color:#888}
+footer{background:#0f172a;color:white;text-align:center;padding:20px;margin-top:30px;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>GLX</h1>
+<div class="logo">GLX 12</div>
+<h1>GLX 12</h1>
 <p>Actualités - RDC & Monde</p>
 </header>
 
-<div class="container">
-<h2>Derniers articles</h2>
-<div class="grid" id="articles">Chargement...</div>
-</div>
+<nav><span>Accueil</span><span>Politique</span><span>Sport</span><span>Culture</span><span>Économie</span></nav>
 
-<script>
-const SUPABASE_URL = = "https://xjqaflbhitcwoozolkba.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcWFmbGJoaXRjd29vem9sa2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNTc1MzAsImV4cCI6MjExMzYzMzUzMH0.1Hgp3G-Ll3b7P3IGwnEp9yRBUlWYZdO2HIJ2HEMQqPc";
-
-async function load(){
-  const res = await fetch(SUPABASE_URL + "/rest/v1/articles?select=*&order=created_at.desc", {
-    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
-  });
-  const data = await res.json();
-  const box = document.getElementById("articles");
-  box.innerHTML = "";
-  data.forEach(a => {
-    box.innerHTML += `<div class="card">
-      ${a.image ? `<img src="${a.image}">` : ""}
-      <div><h2>${a.title || ""}</h2><p>${a.excerpt || ""}</p><span>${a.created_at ? a.created_at.slice(0,10) : ""}</span></div>
-    </div>`;
-  });
-}
-load();
-</script>
-</body>
-</html>
+<div class="hero">
+<h2>Bienvenue sur GLX 12</h2>
