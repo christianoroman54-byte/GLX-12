@@ -62,7 +62,7 @@ headers = {
 payload = {
     "Titre": title,
     "contenu": content,
-    "catégorie": "Actualités",
+    
     "image": "https://images.unsplash.com/photo-1504711434969-e33886168f5c"
 }
 
