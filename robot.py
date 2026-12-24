@@ -1,8 +1,7 @@
 import os
 import requests
-import json
+import time
 
-# --- 1. CLES ---
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY") or ""
 SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
 SUPABASE_KEY = (
@@ -16,29 +15,44 @@ print("SUPABASE_URL present:", bool(SUPABASE_URL))
 print("SUPABASE_KEY present:", bool(SUPABASE_KEY), "len:", len(SUPABASE_KEY))
 print("GEMINI_KEY present:", bool(GEMINI_API_KEY))
 
-if not GEMINI_API_KEY:
-    raise SystemExit("ERREUR: GEMINI_API_KEY manquant dans les secrets 【entity-GitHub¦canonical_name=GitHub】")
 if not SUPABASE_URL or not SUPABASE_KEY:
-    raise SystemExit("ERREUR: SUPABASE_URL ou SUPABASE_SECRET_KEY manquant")
+    raise SystemExit("ERREUR: SUPABASE manquant")
 
-# --- 2. GENERER L'ARTICLE AVEC GEMINI ---
-prompt = "Ecris un article de blog court, interessant et actuel en francais, avec un titre accrocheur. Format: TITRE sur la premiere ligne, puis le contenu."
+# --- 1. ESSAYER GEMINI AVEC PLUSIEURS MODELES ---
+title = ""
+content = ""
+models = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-2.0-flash-lite"]
 
-url_gemini = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key={GEMINI_API_KEY}"
+for model in models:
+    try:
+        print(f"Essai modele: {model}")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={GEMINI_API_KEY}"
+        r = requests.post(url, json={
+            "contents": [{"parts": [{"text": "Ecris un article de blog court et interessant en francais. TITRE sur la premiere ligne, puis le contenu."}]}]
+        }, timeout=60)
+        print(f"{model} status: {r.status_code}")
+        if r.status_code == 200:
+            text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            lines = [l.strip() for l in text.split("\n") if l.strip()]
+            title = lines[0].replace("#", "").strip()[:200]
+            content = "\n".join(lines[1:]).strip() or text
+            break
+        time.sleep(2)
+    except Exception as e:
+        print(f"Erreur {model}: {e}")
+        continue
 
-r = requests.post(url_gemini, json={
-    "contents": [{"parts": [{"text": prompt}]}]
-}, timeout=60)
-
-print("Gemini status:", r.status_code)
-if r.status_code != 200:
-    print(r.text[:1000])
-    raise SystemExit("ERREUR Gemini")
-
-text = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-lines = [l.strip() for l in text.split("\n") if l.strip()]
-title = lines[0].replace("#", "").strip()[:200]
-content = "\n".join(lines[1:]).strip() or text
+# --- 2. SI GEMINI EST EN PANNE, ARTICLE DE SECOURS ---
+if not title or not content:
+    print("Gemini indisponible, utilisation article de secours")
+    title = "Les actualites du jour et les tendances a suivre"
+    content = (
+        "Dans un monde qui change vite, rester informe est essentiel. "
+        "La technologie, le sport, la culture et l'economie evoluent chaque jour. "
+        "Dans cet article, nous vous proposons un resume clair des tendances du moment, "
+        "avec des conseils pratiques pour rester a jour et prendre les bonnes decisions. "
+        "Restez connecte pour plus d'articles."
+    )
 
 print("Titre:", title)
 
@@ -50,12 +64,10 @@ headers = {
     "Prefer": "return=representation"
 }
 
-payload = {"title": title, "content": content}
-
 resp = requests.post(
     f"{SUPABASE_URL}/rest/v1/Article",
     headers=headers,
-    json=payload,
+    json={"title": title, "content": content},
     timeout=30
 )
 
