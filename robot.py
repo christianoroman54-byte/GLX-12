@@ -11,14 +11,10 @@ SUPABASE_KEY = (
     or ""
 )
 
-print("SUPABASE_URL present:", bool(SUPABASE_URL))
-print("SUPABASE_KEY present:", bool(SUPABASE_KEY), "len:", len(SUPABASE_KEY))
-print("GEMINI_KEY present:", bool(GEMINI_API_KEY))
-
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise SystemExit("ERREUR: SUPABASE manquant")
 
-# --- 1. ESSAYER GEMINI AVEC PLUSIEURS MODELES ---
+# --- 1. GEMINI OU SECOURS ---
 title = ""
 content = ""
 models = ["gemini-2.5-flash", "gemini-3.8-flash", "gemini-2.0-flash-lite"]
@@ -42,7 +38,6 @@ for model in models:
         print(f"Erreur {model}: {e}")
         continue
 
-# --- 2. SI GEMINI EST EN PANNE, ARTICLE DE SECOURS ---
 if not title or not content:
     print("Gemini indisponible, utilisation article de secours")
     title = "Les actualites du jour et les tendances a suivre"
@@ -56,7 +51,7 @@ if not title or not content:
 
 print("Titre:", title)
 
-# --- 3. ENVOYER DANS SUPABASE ---
+# --- 2. ESSAYER TOUS LES NOMS DE COLONNES POSSIBLES ---
 headers = {
     "apikey": SUPABASE_KEY,
     "Authorization": f"Bearer {SUPABASE_KEY}",
@@ -64,17 +59,31 @@ headers = {
     "Prefer": "return=representation"
 }
 
-resp = requests.post(
-    f"{SUPABASE_URL}/rest/v1/Article",
-    headers=headers,
-    json={"title": title, "content": content},
-    timeout=30
-)
+payloads = [
+    {"title": title, "content": content},
+    {"title": title, "body": content},
+    {"title": title, "description": content},
+    {"titre": title, "contenu": content},
+    {"title": title},
+    {"titre": title},
+]
 
-print("Supabase status:", resp.status_code)
-print(resp.text[:1000])
+ok = False
+for payload in payloads:
+    print(f"Essai colonnes: {list(payload.keys())}")
+    resp = requests.post(
+        f"{SUPABASE_URL}/rest/v1/Article",
+        headers=headers,
+        json=payload,
+        timeout=30
+    )
+    print("Supabase status:", resp.status_code)
+    print(resp.text[:500])
+    if resp.status_code in (200, 201):
+        ok = True
+        break
 
-if resp.status_code not in (200, 201):
-    raise SystemExit(f"ERREUR Supabase: {resp.status_code}")
+if not ok:
+    raise SystemExit("ERREUR Supabase: aucune combinaison de colonnes n'a marche")
 
 print("OK - Article publie !")
