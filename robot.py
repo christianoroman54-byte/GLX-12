@@ -56,7 +56,7 @@ req2 = urllib.request.Request(
     headers={
         "Content-Type": "application/json",
         "apikey": supabase_key,
-        "Authorization": "Bearer " + supabase_key,
+        
         "Prefer": "return=representation",
     },
     method="POST",
