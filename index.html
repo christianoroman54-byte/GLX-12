@@ -13,7 +13,8 @@ nav{background:white;text-align:center;padding:12px;box-shadow:0 2px 5px rgba(0,
 nav b{margin:0 10px;color:#1565d8}
 .box{max-width:1000px;margin:20px auto;padding:0 15px}
 .card{background:white;border-radius:10px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
-.card h3{margin:0 0 8px;color:#111}
+.card img{width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-bottom:12px}
+.card h3{margin:0 0 8px;color:#111;font-size:20px}
 .card p{margin:0;color:#555;line-height:1.5}
 footer{background:#1565d8;color:white;text-align:center;padding:20px;margin-top:30px}
 </style>
@@ -32,14 +33,18 @@ footer{background:#1565d8;color:white;text-align:center;padding:20px;margin-top:
 <script>
 const SUPABASE_URL = "https://xjqaflbhitcwoozolkba.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhqcWFmbGJoaXRjd29vem9sa2JhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNTc1MzAsImV4cCI6MjExMzYzMzUzMH0.1Hgp3G-Ll3b7P3IGwnEp9yRBUlWYZdO2HIJ2HEMQqPc";
-fetch(SUPABASE_URL + "/rest/v1/articles?select=*&order=created_at.desc", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
+fetch(SUPABASE_URL + "/rest/v1/Article?select=*&order=id.desc", { headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY } })
 .then(r => r.json())
 .then(data => {
   var box = document.getElementById("articles");
   if(!data || data.length === 0){ box.innerHTML = "Aucun article pour le moment."; return; }
   box.innerHTML = "";
   data.forEach(function(a){
-    box.innerHTML += '<div class="card"><h3>' + (a.title || "") + '</h3><p>' + (a.excerpt || "") + '</p></div>';
+    var titre = a.Titre || a.title || "Sans titre";
+    var texte = a.Contenu || a.excerpt || a.Description || a.description || "";
+    var image = a.Image || a.image || a.Photo || "";
+    var imgHtml = image ? '<img src="' + image + '">' : '';
+    box.innerHTML += '<div class="card">' + imgHtml + '<h3>' + titre + '</h3><p>' + texte + '</p></div>';
   });
 })
 .catch(function(){ document.getElementById("articles").innerHTML = "Erreur de chargement."; });
