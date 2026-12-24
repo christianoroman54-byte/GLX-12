@@ -3,85 +3,50 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GLX 12 - Congo Brazzaville</title>
+<title>GLX - Actualités</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
-body { background:#F2F3F5; color:#111; }
-header { background:#0F1E3D; color:white; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
-.logo { display:flex; align-items:center; gap:10px; font-weight:900; font-size:22px; }
-.logo span { background:#FF6B00; color:white; padding:6px 10px; border-radius:8px; }
-nav a { color:white; text-decoration:none; margin-left:18px; font-weight:bold; font-size:14px; }
-.hero { background:linear-gradient(135deg,#0F1E3D,#1A3A7A); color:white; padding:40px 20px; text-align:center; }
-.hero h1 { font-size:32px; margin-bottom:10px; }
-.hero p { opacity:0.85; font-size:16px; }
-.hero .btn { display:inline-block; margin-top:18px; background:#FF6B00; color:white; padding:12px 22px; border-radius:30px; text-decoration:none; font-weight:bold; }
-.container { max-width:1100px; margin:0 auto; padding:20px; }
-.section-title { font-size:22px; margin:10px 0 18px; border-left:5px solid #FF6B00; padding-left:10px; }
-.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
-.card { background:white; border-radius:14px; overflow:hidden; box-shadow:0 4px 14px rgba(0,0,0,0.08); display:flex; flex-direction:column; }
-.card img { width:100%; height:180px; object-fit:cover; }
-.card-body { padding:16px; display:flex; flex-direction:column; flex:1; }
-.badge { background:#E8F5E9; color:#1B7A2E; font-size:12px; font-weight:bold; padding:5px 9px; border-radius:20px; width:fit-content; margin-bottom:10px; }
-.card h3 { font-size:18px; line-height:1.3; margin-bottom:8px; }
-.card p { font-size:14px; color:#555; line-height:1.5; flex:1; }
-.date { font-size:12px; color:#888; margin:10px 0; }
-.read { color:#FF6B00; font-weight:bold; text-decoration:none; font-size:14px; }
-footer { background:#0F1E3D; color:white; text-align:center; padding:20px; margin-top:30px; font-size:13px; }
-@media(max-width:800px){ .grid{grid-template-columns:1fr 1fr;} nav{display:none;} .hero h1{font-size:26px;} }
-@media(max-width:520px){ .grid{grid-template-columns:1fr;} }
+body{font-family:Arial,sans-serif;margin:0;background:#f4f4f4;color:#111}
+header{background:#0f172a;color:white;padding:20px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{color:#facc15;margin:5px 0 0}
+.container{max-width:1100px;margin:20px auto;padding:0 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.1)}
+.card img{width:100%;height:180px;object-fit:cover}
+.card div{padding:15px}
+.card h2{font-size:18px;margin:0 0 8px}
+.card p{font-size:14px;color:#555}
+.card span{font-size:12px;color:#888}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo"><span>GLX</span> 12</div>
-  <nav><a href="#">Accueil</a><a href="#">Actualités</a><a href="#">Sport</a><a href="#">Culture</a></nav>
+<h1>GLX</h1>
+<p>Actualités - RDC & Monde</p>
 </header>
 
-<div class="hero">
-  <h1>L'info du Congo, en direct de Brazzaville</h1>
-  <p>Actualités, sport, culture, économie - tout ce qu'il faut savoir, en français simple.</p>
-  <a class="btn" href="#articles">Voir les articles ↓</a>
+<div class="container">
+<h2>Derniers articles</h2>
+<div class="grid" id="articles">Chargement...</div>
 </div>
-
-<div class="container" id="articles">
-  <h2 class="section-title">Derniers articles</h2>
-  <div class="grid" id="grid"><p>Chargement des articles...</p></div>
-</div>
-
-<footer>© 2026 GLX 12 - Congo Brazzaville | Tous droits réservés</footer>
 
 <script>
-const SUPABASE_URL = "COLLE_TON_PROJECT_URL_ICI";
-const SUPABASE_ANON_KEY = "COLLE_TA_CLE_ANON_ICI";
+const SUPABASE_URL = "MET_TON_PROJECT_URL_ICI";
+const SUPABASE_KEY = "MET_TA_CLE_ANON_ICI";
 
 async function load(){
-  try{
-    const res = await fetch(SUPABASE_URL + "/rest/v1/Article?select=*", {
-      headers:{ "apikey": SUPABASE_ANON_KEY, "Authorization":"Bearer "+SUPABASE_ANON_KEY }
-    });
-    let data = await res.json();
-    // Trier du plus récent au plus ancien
-    data.sort((a,b)=> new Date(b["créé_à"]||b.created_at||0) - new Date(a["créé_à"]||a.created_at||0));
-    const grid = document.getElementById("grid");
-    if(!data.length){ grid.innerHTML="<p>Aucun article pour le moment.</p>"; return; }
-    grid.innerHTML = data.map(a=>{
-      const titre = a.Titre || a.titre || a.title || "Sans titre";
-      const texte = (a.contenu || a.content || "").substring(0,140) + "...";
-      const img = a.image || "https://images.unsplash.com/photo-1504711434969-e33886168f5c";
-      const date = a["créé_à"] ? new Date(a["créé_à"]).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}) : "";
-      return `<article class="card">
-        <img src="${img}">
-        <div class="card-body">
-          <span class="badge">ACTUALITÉ</span>
-          <h3>${titre}</h3>
-          <p>${texte}</p>
-          <div class="date">${date}</div>
-          <a class="read" href="#">Lire la suite →</a>
-        </div>
-      </article>`;
-    }).join("");
-  }catch(e){ document.getElementById("grid").innerHTML="<p>Impossible de charger les articles.</p>"; }
+  const res = await fetch(SUPABASE_URL + "/rest/v1/articles?select=*&order=created_at.desc", {
+    headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY }
+  });
+  const data = await res.json();
+  const box = document.getElementById("articles");
+  box.innerHTML = "";
+  data.forEach(a => {
+    box.innerHTML += `<div class="card">
+      ${a.image ? `<img src="${a.image}">` : ""}
+      <div><h2>${a.title || ""}</h2><p>${a.excerpt || ""}</p><span>${a.created_at ? a.created_at.slice(0,10) : ""}</span></div>
+    </div>`;
+  });
 }
 load();
 </script>
