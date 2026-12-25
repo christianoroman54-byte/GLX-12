@@ -104,7 +104,7 @@ Retourne exclusivement un JSON avec :
 {{ "title": "Titre", "category": "{categorie}", "content": "Article complet" }}
 """
 
-MODELES = ["gemini-2.5-flash", "gemini-2.0-flash"]
+MODELES = ["gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash-lite"]
 article = None
 for model in MODELES:
     try:
