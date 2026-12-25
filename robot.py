@@ -68,4 +68,4 @@ SUJETS = [
     ("Sport", "Le developpement du sport chez les jeunes africains"),
     ("Culture", "La richesse de la musique congolaise"),
     ("Economie", "L'entrepreneuriat et les petites entreprises au Congo"),
-    ("Sante", "La prevention et l'education a la s
+        ("Sante", "Prevention et education a la sante"),
