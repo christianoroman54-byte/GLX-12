@@ -157,7 +157,7 @@ if not PUBLISH_APPROVED:
     envoyer_email_validation(title, category, content)
     print("Va dans ton Gmail, lis l'article. Si c'est bon, relance avec PUBLISH_APPROVED = true")
 
-payload = {"Titre": title, "contenu": content, "catégorie": category, "image": IMAGE_URL, "video_url": VIDEO_URL, "statut": statut}
+payload = {"Titre": title, "contenu": content, "categorie": category, "image": IMAGE_URL, "video_url": VIDEO_URL, "statut": statut}
 publication = requests.post(endpoint, headers=headers, json=payload, timeout=30)
 print("Supabase :", publication.status_code)
 print(publication.text[:1000])
