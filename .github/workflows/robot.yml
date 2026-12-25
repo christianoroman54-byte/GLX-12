@@ -2,6 +2,15 @@ name: Robot
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_approved:
+        description: 'Publier vraiment ? true = publie, false = brouillon + email'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
 
 env:
   SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -9,6 +18,9 @@ env:
   SUPABASE_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
   SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
   GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+  GMAIL_ADRESSE: ${{ secrets.GMAIL_ADRESSE }}
+  GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+  PUBLISH_APPROVED: ${{ inputs.publish_approved }}
 
 jobs:
   build:
