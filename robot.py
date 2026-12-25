@@ -62,8 +62,7 @@ GLX 12 Robot
     except Exception as e:
         print("Erreur envoi Gmail :", e)
 
-SUJETS = [
-    ("Societe", "Les enjeux de la jeunesse au Congo"),
+SUJETS = [("Actualites", "Le role des medias dans la societe congolaise")]
     ("Technologie", "La transformation numerique en Afrique"),
     ("Sport", "Le developpement du sport chez les jeunes africains"),
     ("Culture", "La richesse de la musique congolaise"),
