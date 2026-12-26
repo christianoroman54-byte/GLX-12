@@ -705,6 +705,12 @@ function normalizeArticle(a) {
 ================================== */
 
 async function fetchArticles() {
+  const url = SUPABASE_URL + "/rest/v1/Article?select=*&statut=eq.publie&order=created_at.desc&apikey=" + SUPABASE_KEY;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Erreur Supabase: " + res.status);
+  const data = await res.json();
+  return data.map(normalizeArticle);
+}
 
   const url = new URL(
     SUPABASE_URL + '/rest/v1/' + encodeURIComponent(TABLE_NAME)
