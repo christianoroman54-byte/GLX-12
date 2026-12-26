@@ -223,7 +223,7 @@ def publier_supabase(titre, categorie, contenu):
     donnees = {
         "Titre": titre,
         "contenu": contenu,
-        "catégorie": categorie,
+        "categorie": categorie,
         "image": IMAGE_URL,
         "statut": "publie"
     }
