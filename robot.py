@@ -118,7 +118,7 @@ def generer_article(categorie, sujet):
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/"
-        "models/gemini-2.5-flash:generateContent"
+        "models/gemini-3.5-flash-lite:generateContent"
         f"?key={GEMINI_API_KEY}"
     )
 
