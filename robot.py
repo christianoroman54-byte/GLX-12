@@ -2,18 +2,26 @@
 # -*- coding: utf-8 -*-
 import os
 import json
-import requests
+import time
 import random
+import requests
 import smtplib
+
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+from urllib.parse import quote
 
 # ==========================================
 # CONFIGURATION GLX 12
 # ==========================================
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-SUPABASE_URL = (os.environ.get("SUPABASE_URL") or "").rstrip("/")
+
+GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+SUPABASE_URL = (
+    os.environ.get("SUPABASE_URL") or ""
+).rstrip("/")
 
 SUPABASE_KEY = (
     os.environ.get("SUPABASE_SECRET_KEY")
@@ -23,12 +31,12 @@ SUPABASE_KEY = (
 )
 
 GMAIL_ADRESSE = os.environ.get(
-    "GMAIL_ADRESSE", "christianoroman54@gmail.com"
+    "GMAIL_ADRESSE",
+    "christianoroman54@gmail.com"
 )
-GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 
-PUBLISH_APPROVED = (
-    os.environ.get("PUBLISH_APPROVED", "false").lower() == "true"
+GMAIL_APP_PASSWORD = os.environ.get(
+    "GMAIL_APP_PASSWORD", ""
 )
 
 TABLE = "Article"
@@ -41,7 +49,7 @@ IMAGE_URL = os.environ.get(
 VIDEO_URL = os.environ.get("GLX_VIDEO_URL", "")
 
 # ==========================================
-# VERIFICATION DES CONFIGURATIONS
+# VERIFICATION
 # ==========================================
 
 if not GEMINI_API_KEY:
@@ -51,7 +59,7 @@ if not SUPABASE_URL or not SUPABASE_KEY:
     raise SystemExit("ERREUR : configuration Supabase manquante")
 
 # ==========================================
-# SUJETS DES PUBLICATIONS
+# SUJETS GLX 12
 # ==========================================
 
 SUJETS = [
@@ -61,85 +69,48 @@ SUJETS = [
     ("Culture", "La richesse de la musique congolaise"),
     ("Economie", "L'entrepreneuriat et les petites entreprises au Congo"),
     ("Sante", "Prevention et education a la sante"),
+    ("Societe", "Les defis de la jeunesse congolaise"),
+    ("Education", "L'importance de l'education en Afrique"),
+    ("Environnement", "La protection de l'environnement au Congo"),
+    ("Afrique", "Les opportunites de developpement en Afrique"),
 ]
 
 # ==========================================
-# ENVOI EMAIL GMAIL
-# ==========================================
-
-def envoyer_email_validation(titre, categorie, contenu):
-
-    if not GMAIL_APP_PASSWORD:
-        print("ERREUR : GMAIL_APP_PASSWORD manquante")
-        return False
-
-    try:
-        msg = MIMEMultipart()
-        msg["From"] = GMAIL_ADRESSE
-        msg["To"] = GMAIL_ADRESSE
-        msg["Subject"] = f"GLX 12 - ARTICLE A VALIDER : {titre}"
-
-        corps = f"""
-Bonjour Patron GLX 12,
-
-Un nouvel article vient d'être généré.
-
-TITRE : {titre}
-
-CATEGORIE : {categorie}
-
-CONTENU :
-{contenu}
-
-Pour approuver cet article, utilise le workflow GitHub
-avec PUBLISH_APPROVED = true.
-
-GLX 12 - Votre média d'information.
-"""
-
-        msg.attach(MIMEText(corps, "plain", "utf-8"))
-
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as serveur:
-            serveur.login(GMAIL_ADRESSE, GMAIL_APP_PASSWORD)
-            serveur.send_message(msg)
-
-        print("Email de validation envoyé.")
-        return True
-
-    except Exception as erreur:
-        print("Erreur Gmail :", erreur)
-        return False
-
-# ==========================================
-# GENERATION GEMINI
+# GENERATION GEMINI AVEC NOUVELLES TENTATIVES
 # ==========================================
 
 def generer_article(categorie, sujet):
 
     url = (
-        "https://generativelanguage.googleapis.com/v1beta/"
-        "models/gemini-3.5-flash-lite:generateContent"
-        f"?key={GEMINI_API_KEY}"
+        "https://generativelanguage.googleapis.com/"
+        "v1beta/models/"
+        + GEMINI_MODEL
+        + ":generateContent"
     )
 
     prompt = f"""
-Tu es le journaliste professionnel du média GLX 12.
+Tu es un journaliste professionnel du média GLX 12.
 
-Rédige un article journalistique sérieux, détaillé et intéressant.
+MISSION :
+Rédiger un article journalistique de qualité.
 
-Catégorie : {categorie}
-Sujet : {sujet}
+CATEGORIE : {categorie}
+SUJET : {sujet}
 
-Consignes :
-- Propose un titre accrocheur.
-- Rédige une introduction.
-- Développe le sujet avec plusieurs paragraphes.
-- Donne des exemples concrets.
-- Ajoute une conclusion.
-- N'invente pas de chiffres ni de faits.
-- Utilise un français professionnel et naturel.
+CONSIGNES :
+- Créer un titre professionnel et accrocheur.
+- Rédiger une introduction intéressante.
+- Développer le sujet avec des paragraphes détaillés.
+- Donner des exemples concrets.
+- Expliquer les enjeux pour le Congo et l'Afrique.
+- Ajouter une conclusion pertinente.
+- Utiliser un français correct et professionnel.
+- Ne jamais inventer de statistiques ou de citations.
+- Signaler clairement les informations qui nécessitent une vérification.
+- Ne pas présenter une hypothèse comme un fait.
 
-Réponds uniquement en JSON sous cette forme :
+Réponds uniquement en JSON :
+
 {{
     "titre": "Titre de l'article",
     "contenu": "Contenu complet de l'article"
@@ -160,35 +131,86 @@ Réponds uniquement en JSON sous cette forme :
         }
     }
 
-    reponse = requests.post(
-        url,
-        json=donnees,
-        timeout=120
+    headers = {
+        "Content-Type": "application/json"
+    }
+
+    for tentative in range(1, 5):
+
+        try:
+            print(
+                f"Gemini : tentative {tentative}/4"
+            )
+
+            reponse = requests.post(
+                url,
+                headers=headers,
+                params={"key": GEMINI_API_KEY},
+                json=donnees,
+                timeout=120
+            )
+
+            if reponse.status_code in (429, 500, 502, 503, 504):
+                raise requests.exceptions.HTTPError(
+                    f"Erreur temporaire Gemini : {reponse.status_code}"
+                )
+
+            reponse.raise_for_status()
+
+            resultat = reponse.json()
+
+            candidats = resultat.get("candidates", [])
+
+            if not candidats:
+                raise ValueError(
+                    "Gemini n'a retourné aucun article."
+                )
+
+            texte = candidats[0]["content"]["parts"][0]["text"]
+
+            article = json.loads(texte)
+
+            titre = article.get("titre", "").strip()
+            contenu = article.get("contenu", "").strip()
+
+            if not titre or not contenu:
+                raise ValueError("Article incomplet.")
+
+            return titre, contenu
+
+        except (
+            requests.exceptions.RequestException,
+            ValueError,
+            KeyError,
+            IndexError,
+            json.JSONDecodeError
+        ) as erreur:
+
+            print("Erreur Gemini :", erreur)
+
+            if tentative == 4:
+                raise SystemExit(
+                    "Impossible de générer l'article après 4 tentatives."
+                )
+
+            attente = 2 ** tentative + random.randint(0, 2)
+
+            print(
+                f"Nouvelle tentative dans {attente} secondes..."
+            )
+
+            time.sleep(attente)
+
+# ==========================================
+# ENREGISTREMENT ET PUBLICATION SUPABASE
+# ==========================================
+
+def publier_supabase(titre, categorie, contenu):
+
+    url = (
+        f"{SUPABASE_URL}/rest/v1/"
+        + quote(TABLE, safe="")
     )
-
-    reponse.raise_for_status()
-
-    resultat = reponse.json()
-
-    texte = resultat["candidates"][0]["content"]["parts"][0]["text"]
-
-    article = json.loads(texte)
-
-    titre = article["titre"]
-    contenu = article["contenu"]
-
-    if not titre or not contenu:
-        raise ValueError("Article Gemini incomplet")
-
-    return titre, contenu
-
-# ==========================================
-# ENREGISTREMENT SUPABASE
-# ==========================================
-
-def enregistrer_supabase(titre, categorie, contenu, statut):
-
-    url = f"{SUPABASE_URL}/rest/v1/{TABLE}"
 
     donnees = {
         "titre": titre,
@@ -196,7 +218,7 @@ def enregistrer_supabase(titre, categorie, contenu, statut):
         "contenu": contenu,
         "image": IMAGE_URL,
         "video": VIDEO_URL,
-        "statut": statut
+        "statut": "publie"
     }
 
     headers = {
@@ -215,43 +237,76 @@ def enregistrer_supabase(titre, categorie, contenu, statut):
 
     if not reponse.ok:
         raise RuntimeError(
-            f"Erreur Supabase {reponse.status}: {reponse.text}"
+            "Erreur Supabase : "
+            + str(reponse.status_code)
+            + " "
+            + reponse.text
         )
 
-    print("Article enregistré dans Supabase :", statut)
+    print("Article enregistre dans Supabase.")
+    print("Statut : publie")
 
     return reponse.json()
 
 # ==========================================
-# PUBLICATION ET VALIDATION
+# NOTIFICATION GMAIL FACULTATIVE
 # ==========================================
 
-def traiter_article(titre, categorie, contenu):
+def envoyer_notification(titre, categorie, contenu):
 
-    if PUBLISH_APPROVED:
-        statut = "publie"
-    else:
-        statut = "en_attente"
+    if not GMAIL_APP_PASSWORD:
+        print("Notification Gmail désactivée.")
+        return
 
-    enregistrer_supabase(
-        titre,
-        categorie,
-        contenu,
-        statut
-    )
+    try:
 
-    if not PUBLISH_APPROVED:
-        email_envoye = envoyer_email_validation(
-            titre,
-            categorie,
-            contenu
+        message = MIMEMultipart()
+
+        message["From"] = GMAIL_ADRESSE
+        message["To"] = GMAIL_ADRESSE
+        message["Subject"] = (
+            f"GLX 12 - Nouvel article publié : {titre}"
         )
 
-        if not email_envoye:
-            print("Attention : article enregistré, mais email non envoyé.")
+        corps = f"""
+Bonjour,
 
-    else:
-        print("Article marqué comme publié.")
+GLX 12 vient de publier automatiquement un nouvel article.
+
+TITRE : {titre}
+
+CATEGORIE : {categorie}
+
+CONTENU :
+{contenu}
+
+Consulte ton site GLX 12 pour retrouver la publication.
+
+GLX 12 - Média d'information.
+"""
+
+        message.attach(
+            MIMEText(corps, "plain", "utf-8")
+        )
+
+        with smtplib.SMTP_SSL(
+            "smtp.gmail.com",
+            465,
+            timeout=30
+        ) as serveur:
+
+            serveur.login(
+                GMAIL_ADRESSE,
+                GMAIL_APP_PASSWORD
+            )
+
+            serveur.send_message(message)
+
+        print("Notification Gmail envoyée.")
+
+    except Exception as erreur:
+
+        print("Notification Gmail non envoyée :", erreur)
 
 # ==========================================
 # EXECUTION PRINCIPALE
@@ -263,15 +318,14 @@ def main():
     print("       GLX 12 ROBOT")
     print("================================")
 
-    if PUBLISH_APPROVED:
-        print("MODE : VALIDATION / PUBLICATION")
-    else:
-        print("MODE : GENERATION ET VALIDATION")
+    print("MODE : PUBLICATION AUTOMATIQUE")
 
     categorie, sujet = random.choice(SUJETS)
 
-    print("Catégorie :", categorie)
+    print("Categorie :", categorie)
     print("Sujet :", sujet)
+
+    # 1. Génération de l'article
 
     titre, contenu = generer_article(
         categorie,
@@ -280,14 +334,29 @@ def main():
 
     print("Article généré :", titre)
 
-    traiter_article(
+    # 2. Publication dans Supabase
+
+    resultat = publier_supabase(
+        titre,
+        categorie,
+        contenu
+    )
+
+    if not resultat:
+        raise SystemExit(
+            "ERREUR : Supabase n'a confirmé aucun enregistrement."
+        )
+
+    # 3. Notification Gmail facultative
+
+    envoyer_notification(
         titre,
         categorie,
         contenu
     )
 
     print("================================")
-    print("       GLX 12 TERMINE")
+    print(" GLX 12 : PUBLICATION TERMINEE")
     print("================================")
 
 
