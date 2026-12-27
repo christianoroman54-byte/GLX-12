@@ -51,10 +51,8 @@ IMAGES_PAR_CATEGORIE = {
 }
 
 def image_pour(categorie, image_rss):
-    # 1. Si le flux RSS a une vraie photo, on la prend
     if image_rss and image_rss.startswith("http"):
         return image_rss
-    # 2. Sinon photo différente selon la catégorie
     return IMAGES_PAR_CATEGORIE.get(categorie, IMAGES_PAR_CATEGORIE["Actualite"])
 
 def fetch_rss(nom_source, url):
@@ -70,7 +68,6 @@ def fetch_rss(nom_source, url):
             desc = (item.findtext("description") or "").strip()
             lien = (item.findtext("link") or "").strip()
             date = (item.findtext("pubDate") or "").strip()
-            # --- CHERCHE LA VRAIE PHOTO ---
             image_rss = ""
             enc = item.find("enclosure")
             if enc is not None and enc.get("url"):
@@ -81,7 +78,6 @@ def fetch_rss(nom_source, url):
                         image_rss = child.get("url")
                         break
             if not image_rss:
-                # Cherche dans description <img src="...">
                 if 'src="' in desc:
                     try:
                         image_rss = desc.split('src="')[1].split('"')[0]
@@ -95,16 +91,21 @@ def fetch_rss(nom_source, url):
         print(f"RSS {nom_source} impossible : {e}")
         return []
 
-def get_titres_deja_publies():
+def get_deja_publies():
+    # CORRIGÉ : on récupère TITRE + LIEN, pas seulement le titre
+    # Le titre généré par Gemini change, le lien source ne change jamais
     try:
-        url = f"{SUPABASE_URL}/rest/v1/{quote(TABLE, safe='')}?select=Titre&order=created_at.desc&limit=100"
+        url = f"{SUPABASE_URL}/rest/v1/{quote(TABLE, safe='')}?select=Titre,lien&order=created_at.desc&limit=200"
         r = requests.get(url, headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}, timeout=20)
         if r.ok:
-            return [x.get("Titre","").lower().strip() for x in r.json()]
-        return []
+            data = r.json()
+            titres = [x.get("Titre","").lower().strip() for x in data]
+            liens = [x.get("lien","").strip() for x in data if x.get("lien")]
+            return titres, liens
+        return [], []
     except Exception as e:
         print("Impossible de vérifier les doublons :", e)
-        return []
+        return [], []
 
 def score_importance(titre, desc):
     texte = (titre + " " + desc).lower()
@@ -127,19 +128,38 @@ def choisir_actualite():
         toutes.extend(fetch_rss(nom, url))
     if not toutes:
         raise RuntimeError("Aucun flux RSS n'a répondu.")
-    deja = get_titres_deja_publies()
+
+    # CORRIGÉ 1 : enlève les doublons DANS les flux eux-mêmes
+    # RFI Afrique et RFI Monde reprennent souvent la même dépêche
+    vus = set()
+    uniques = []
+    for a in toutes:
+        cle = a["lien"].strip().lower() or a["titre"].lower().strip()
+        if cle and cle not in vus:
+            vus.add(cle)
+            uniques.append(a)
+    toutes = uniques
+
+    titres_deja, liens_deja = get_deja_publies()
+    liens_deja_set = set(liens_deja)
+
     candidates = []
     for a in toutes:
-        if a["titre"].lower().strip() in deja:
+        # CORRIGÉ 2 : VRAI test de doublon sur le lien source
+        if a["lien"].strip() in liens_deja_set:
             continue
-        if any(a["titre"].lower()[:40] in d for d in deja):
+        if a["titre"].lower().strip() in titres_deja:
+            continue
+        if any(a["titre"].lower()[:40] in d for d in titres_deja):
             continue
         s = score_importance(a["titre"], a["description"])
         if s < 0:
             continue
         candidates.append((s, a))
+
+    # CORRIGÉ 3 : si tout est déjà publié, on s'arrête, on ne republie pas
     if not candidates:
-        candidates = [(0, a) for a in toutes if a["titre"].lower() not in deja]
+        raise RuntimeError("Aucune actualité nouvelle. Toutes déjà publiées. Le robot s'arrête, il ne republie pas.")
     candidates.sort(key=lambda x: x[0], reverse=True)
     print(f"Actualité choisie (score {candidates[0][0]}) : {candidates[0][1]['titre']} - Source : {candidates[0][1]['source']} - Image : {candidates[0][1].get('image','')[:80]}")
     return candidates[0][1]
@@ -203,9 +223,10 @@ Réponds uniquement en JSON :
             print(f"Nouvel essai dans {attente} secondes.")
             time.sleep(attente)
 
-def publier_supabase(titre, categorie, contenu, image=""):
+def publier_supabase(titre, categorie, contenu, image="", lien=""):
     url = f"{SUPABASE_URL}/rest/v1/" + quote(TABLE, safe="")
-    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": image, "statut": "publie"}
+    # CORRIGÉ : on enregistre le lien source pour pouvoir le vérifier après
+    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": image, "statut": "publie", "lien": lien}
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json", "Prefer": "return=representation"}
     reponse = requests.post(url, headers=headers, json=donnees, timeout=30)
     if not reponse.ok:
@@ -236,7 +257,7 @@ def envoyer_notification(titre, categorie, contenu):
 
 def main():
     print("====================================")
-    print("          GLX 12 ROBOT - V3 AVEC PHOTOS")
+    print("          GLX 12 ROBOT - V4 SANS DOUBLON")
     print("====================================")
     actualite = choisir_actualite()
     categorie = categorie_pour(actualite["titre"], actualite["description"])
@@ -247,7 +268,7 @@ def main():
     print("Image finale :", image_finale[:100])
     titre, contenu = generer_article(actualite, categorie)
     print("Article généré :", titre)
-    publier_supabase(titre, categorie, contenu, image_finale)
+    publier_supabase(titre, categorie, contenu, image_finale, actualite.get("lien", ""))
     envoyer_notification(titre, categorie, contenu)
     print("====================================")
     print("     PUBLICATION TERMINEE")
