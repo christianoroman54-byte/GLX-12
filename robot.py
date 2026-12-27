@@ -17,7 +17,6 @@ SUPABASE_KEY = (os.environ.get("SUPABASE_SECRET_KEY") or os.environ.get("SUPABAS
 GMAIL_ADRESSE = os.environ.get("GMAIL_ADRESSE", "christianoroman54@gmail.com")
 GMAIL_APP_PASSWORD = os.environ.get("GMAIL_APP_PASSWORD", "")
 TABLE = "Article"
-IMAGE_URL = os.environ.get("GLX_IMAGE_URL", "https://images.unsplash.com/photo-1504711434969-e33886168f5c")
 
 if not GEMINI_API_KEY:
     raise SystemExit("ERREUR : GEMINI_API_KEY manquante")
@@ -28,18 +27,35 @@ if not SUPABASE_URL or not SUPABASE_KEY:
 # VRAIES SOURCES D'ACTUALITES
 # ==========================================
 RSS_SOURCES = [
-    ("【entity-RFI Afrique¦canonical_name=RFI】", "https://www.rfi.fr/fr/afrique/rss"),
-    ("【entity-France 24 Afrique¦canonical_name=France 24】", "https://www.france24.com/fr/afrique/rss"),
-    ("【entity-RFI¦canonical_name=RFI】 Monde", "https://www.rfi.fr/fr/rss"),
-    ("【entity-France 24¦canonical_name=France 24】 Monde", "https://www.france24.com/fr/rss"),
-    ("【entity-BBC¦canonical_name=BBC】 Afrique", "https://www.bbc.com/afrique"),
+    (" RFI Afrique", "https://www.rfi.fr/fr/afrique/rss"),
+    (" France 24 Afrique", "https://www.france24.com/fr/afrique/rss"),
+    (" RFI Monde", "https://www.rfi.fr/fr/rss"),
+    (" France 24 Monde", "https://www.france24.com/fr/rss"),
+    (" BBC Afrique", "https://www.bbc.com/afrique"),
 ]
 
-# Mots qui rendent un sujet PRIORITAIRE
 MOTS_IMPORTANTS = ["guerre", "conflit", "ukraine", "gaza", "soudan", "rdc", "sahel", "sne", "electricite", "électricité", "60 milliards", "brazzaville", "congo", "gouvernement", "président", "president", "election", "élection", "economie", "économie", "attaque", "bombardement", "sommet", "onu", "afrique", "crise", "inondation", "sante", "santé"]
-
-# Sujets INTERDITS - futilités
 MOTS_INTERDITS = ["star", "people", "influenceur", "tiktok", "buzz", "top 10", "horoscope", "blague", "meme", "celebrite", "célébrité", "football transfert rumeur"]
+
+# ==========================================
+# IMAGES - VRAIE PHOTO OU PHOTO PAR CATEGORIE
+# ==========================================
+IMAGES_PAR_CATEGORIE = {
+    "Actualite": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200",
+    "Economie": "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=1200",
+    "Sport": "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200",
+    "Societe": "https://images.unsplash.com/photo-1573164713988-8665fc963095?w=1200",
+    "Culture": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=1200",
+    "Sante": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200",
+    "Politique": "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?w=1200",
+}
+
+def image_pour(categorie, image_rss):
+    # 1. Si le flux RSS a une vraie photo, on la prend
+    if image_rss and image_rss.startswith("http"):
+        return image_rss
+    # 2. Sinon photo différente selon la catégorie
+    return IMAGES_PAR_CATEGORIE.get(categorie, IMAGES_PAR_CATEGORIE["Actualite"])
 
 def fetch_rss(nom_source, url):
     try:
@@ -54,8 +70,25 @@ def fetch_rss(nom_source, url):
             desc = (item.findtext("description") or "").strip()
             lien = (item.findtext("link") or "").strip()
             date = (item.findtext("pubDate") or "").strip()
+            # --- CHERCHE LA VRAIE PHOTO ---
+            image_rss = ""
+            enc = item.find("enclosure")
+            if enc is not None and enc.get("url"):
+                image_rss = enc.get("url")
+            if not image_rss:
+                for child in item:
+                    if "content" in child.tag and child.get("url"):
+                        image_rss = child.get("url")
+                        break
+            if not image_rss:
+                # Cherche dans description <img src="...">
+                if 'src="' in desc:
+                    try:
+                        image_rss = desc.split('src="')[1].split('"')[0]
+                    except:
+                        image_rss = ""
             if titre:
-                items.append({"source": nom_source, "titre": titre, "description": desc, "lien": lien, "date": date})
+                items.append({"source": nom_source, "titre": titre, "description": desc, "lien": lien, "date": date, "image": image_rss})
         print(f"RSS {nom_source} : {len(items)} articles trouvés")
         return items[:10]
     except Exception as e:
@@ -82,7 +115,6 @@ def score_importance(titre, desc):
     for m in MOTS_IMPORTANTS:
         if m in texte:
             score += 10
-    # Congo et guerres en premier
     if "congo" in texte or "brazzaville" in texte or "sne" in texte:
         score += 20
     if "guerre" in texte or "conflit" in texte:
@@ -94,14 +126,12 @@ def choisir_actualite():
     for nom, url in RSS_SOURCES:
         toutes.extend(fetch_rss(nom, url))
     if not toutes:
-        raise RuntimeError("Aucun flux RSS n'a répondu. Vérifie ta connexion.")
+        raise RuntimeError("Aucun flux RSS n'a répondu.")
     deja = get_titres_deja_publies()
-    # Enlève les doublons et les futilités
     candidates = []
     for a in toutes:
         if a["titre"].lower().strip() in deja:
             continue
-        # Evite les titres trop proches d'un déjà publié
         if any(a["titre"].lower()[:40] in d for d in deja):
             continue
         s = score_importance(a["titre"], a["description"])
@@ -109,10 +139,9 @@ def choisir_actualite():
             continue
         candidates.append((s, a))
     if not candidates:
-        # Si tout est déjà publié, prend le plus récent non publié
         candidates = [(0, a) for a in toutes if a["titre"].lower() not in deja]
     candidates.sort(key=lambda x: x[0], reverse=True)
-    print(f"Actualité choisie (score {candidates[0][0]}) : {candidates[0][1]['titre']} - Source : {candidates[0][1]['source']}")
+    print(f"Actualité choisie (score {candidates[0][0]}) : {candidates[0][1]['titre']} - Source : {candidates[0][1]['source']} - Image : {candidates[0][1].get('image','')[:80]}")
     return candidates[0][1]
 
 def categorie_pour(titre, desc):
@@ -129,16 +158,13 @@ def generer_article(actualite, categorie):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent"
     prompt = f"""
 Tu es un journaliste professionnel du média GLX 12 à Brazzaville, Congo.
-
 Tu dois écrire un article à partir d'une VRAIE actualité qui vient de sortir. Ne pas inventer d'événement.
-
 SOURCE : {actualite['source']}
 TITRE SOURCE : {actualite['titre']}
 DESCRIPTION SOURCE : {actualite['description']}
 LIEN SOURCE : {actualite['lien']}
 DATE : {actualite['date']}
 CATEGORIE : {categorie}
-
 CONSIGNES STRICTES :
 1. Reste fidèle à l'actualité source. Ne fabrique pas de chiffres, pas de citations inventées, pas de statistiques inventées.
 2. Titre accrocheur mais vrai, proche du titre source.
@@ -147,7 +173,6 @@ CONSIGNES STRICTES :
 5. Conclusion pertinente.
 6. Français professionnel, simple et vrai.
 7. Si l'info concerne le Congo (SNE, Brazzaville, gouvernement), explique pourquoi c'est important pour les Congolais.
-
 Réponds uniquement en JSON :
 {{"titre": "Titre de l'article", "contenu": "Contenu complet de l'article"}}
 """
@@ -178,9 +203,9 @@ Réponds uniquement en JSON :
             print(f"Nouvel essai dans {attente} secondes.")
             time.sleep(attente)
 
-def publier_supabase(titre, categorie, contenu):
+def publier_supabase(titre, categorie, contenu, image=""):
     url = f"{SUPABASE_URL}/rest/v1/" + quote(TABLE, safe="")
-    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": IMAGE_URL, "statut": "publie"}
+    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": image, "statut": "publie"}
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json", "Prefer": "return=representation"}
     reponse = requests.post(url, headers=headers, json=donnees, timeout=30)
     if not reponse.ok:
@@ -188,7 +213,7 @@ def publier_supabase(titre, categorie, contenu):
     resultat = reponse.json()
     if not resultat:
         raise RuntimeError("Supabase n'a confirmé aucun article enregistré.")
-    print("Article enregistré dans Supabase. Statut : publie")
+    print(f"Article enregistré. Image utilisée : {image[:100]}")
     return resultat
 
 def envoyer_notification(titre, categorie, contenu):
@@ -196,7 +221,6 @@ def envoyer_notification(titre, categorie, contenu):
         print("Gmail non configuré : notification ignorée.")
         return
     try:
-        from email.mime.multipart import MIMEMultipart
         message = MIMEMultipart()
         message["From"] = GMAIL_ADRESSE
         message["To"] = GMAIL_ADRESSE
@@ -212,21 +236,18 @@ def envoyer_notification(titre, categorie, contenu):
 
 def main():
     print("====================================")
-    print("          GLX 12 ROBOT - V2 REELLE")
+    print("          GLX 12 ROBOT - V3 AVEC PHOTOS")
     print("====================================")
-    print("MODE : PUBLICATION AUTOMATIQUE - VRAIES INFOS")
-    # ETAPE 0 : Chercher une vraie actualité
     actualite = choisir_actualite()
     categorie = categorie_pour(actualite["titre"], actualite["description"])
+    image_finale = image_pour(categorie, actualite.get("image", ""))
     print("Categorie :", categorie)
     print("Source :", actualite["source"])
     print("Sujet réel :", actualite["titre"])
-    # ETAPE 1 : GENERATION GEMINI basée sur la vraie info
+    print("Image finale :", image_finale[:100])
     titre, contenu = generer_article(actualite, categorie)
     print("Article généré :", titre)
-    # ETAPE 2 : PUBLICATION SUPABASE
-    publier_supabase(titre, categorie, contenu)
-    # ETAPE 3 : NOTIFICATION GMAIL
+    publier_supabase(titre, categorie, contenu, image_finale)
     envoyer_notification(titre, categorie, contenu)
     print("====================================")
     print("     PUBLICATION TERMINEE")
