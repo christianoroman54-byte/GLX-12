@@ -23,9 +23,6 @@ if not GEMINI_API_KEY:
 if not SUPABASE_URL or not SUPABASE_KEY:
     raise SystemExit("ERREUR : configuration Supabase manquante")
 
-# ==========================================
-# VRAIES SOURCES D'ACTUALITES
-# ==========================================
 RSS_SOURCES = [
     (" RFI Afrique", "https://www.rfi.fr/fr/afrique/rss"),
     (" France 24 Afrique", "https://www.france24.com/fr/afrique/rss"),
@@ -37,9 +34,6 @@ RSS_SOURCES = [
 MOTS_IMPORTANTS = ["guerre", "conflit", "ukraine", "gaza", "soudan", "rdc", "sahel", "sne", "electricite", "électricité", "60 milliards", "brazzaville", "congo", "gouvernement", "président", "president", "election", "élection", "economie", "économie", "attaque", "bombardement", "sommet", "onu", "afrique", "crise", "inondation", "sante", "santé"]
 MOTS_INTERDITS = ["star", "people", "influenceur", "tiktok", "buzz", "top 10", "horoscope", "blague", "meme", "celebrite", "célébrité", "football transfert rumeur"]
 
-# ==========================================
-# IMAGES - VRAIE PHOTO OU PHOTO PAR CATEGORIE
-# ==========================================
 IMAGES_PAR_CATEGORIE = {
     "Actualite": "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200",
     "Economie": "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=1200",
@@ -92,8 +86,6 @@ def fetch_rss(nom_source, url):
         return []
 
 def get_deja_publies():
-    # CORRIGÉ : on récupère TITRE + LIEN, pas seulement le titre
-    # Le titre généré par Gemini change, le lien source ne change jamais
     try:
         url = f"{SUPABASE_URL}/rest/v1/{quote(TABLE, safe='')}?select=Titre,lien&order=created_at.desc&limit=200"
         r = requests.get(url, headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}, timeout=20)
@@ -102,6 +94,13 @@ def get_deja_publies():
             titres = [x.get("Titre","").lower().strip() for x in data]
             liens = [x.get("lien","").strip() for x in data if x.get("lien")]
             return titres, liens
+        # Si colonne lien absente, on retombe sur titres seulement
+        if r.status_code == 400:
+            print("Colonne 'lien' absente, vérification sur titre seulement. Crée la colonne pour un meilleur anti-doublon.")
+            url2 = f"{SUPABASE_URL}/rest/v1/{quote(TABLE, safe='')}?select=Titre&order=created_at.desc&limit=200"
+            r2 = requests.get(url2, headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}"}, timeout=20)
+            if r2.ok:
+                return [x.get("Titre","").lower().strip() for x in r2.json()], []
         return [], []
     except Exception as e:
         print("Impossible de vérifier les doublons :", e)
@@ -129,8 +128,6 @@ def choisir_actualite():
     if not toutes:
         raise RuntimeError("Aucun flux RSS n'a répondu.")
 
-    # CORRIGÉ 1 : enlève les doublons DANS les flux eux-mêmes
-    # RFI Afrique et RFI Monde reprennent souvent la même dépêche
     vus = set()
     uniques = []
     for a in toutes:
@@ -145,7 +142,6 @@ def choisir_actualite():
 
     candidates = []
     for a in toutes:
-        # CORRIGÉ 2 : VRAI test de doublon sur le lien source
         if a["lien"].strip() in liens_deja_set:
             continue
         if a["titre"].lower().strip() in titres_deja:
@@ -157,7 +153,6 @@ def choisir_actualite():
             continue
         candidates.append((s, a))
 
-    # CORRIGÉ 3 : si tout est déjà publié, on s'arrête, on ne republie pas
     if not candidates:
         raise RuntimeError("Aucune actualité nouvelle. Toutes déjà publiées. Le robot s'arrête, il ne republie pas.")
     candidates.sort(key=lambda x: x[0], reverse=True)
@@ -225,10 +220,15 @@ Réponds uniquement en JSON :
 
 def publier_supabase(titre, categorie, contenu, image="", lien=""):
     url = f"{SUPABASE_URL}/rest/v1/" + quote(TABLE, safe="")
-    # CORRIGÉ : on enregistre le lien source pour pouvoir le vérifier après
-    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": image, "statut": "publie", "lien": lien}
     headers = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json", "Prefer": "return=representation"}
+    # 1er essai AVEC lien
+    donnees = {"Titre": titre, "contenu": contenu, "categorie": categorie, "image": image, "statut": "publie", "lien": lien}
     reponse = requests.post(url, headers=headers, json=donnees, timeout=30)
+    # Si colonne lien absente, 2e essai SANS lien, ne plante plus
+    if not reponse.ok and "lien" in reponse.text and "PGRST204" in reponse.text:
+        print("Colonne 'lien' absente dans Supabase, publication sans lien.")
+        donnees.pop("lien", None)
+        reponse = requests.post(url, headers=headers, json=donnees, timeout=30)
     if not reponse.ok:
         raise RuntimeError(f"Erreur Supabase : {reponse.status_code} {reponse.text}")
     resultat = reponse.json()
@@ -246,33 +246,4 @@ def envoyer_notification(titre, categorie, contenu):
         message["From"] = GMAIL_ADRESSE
         message["To"] = GMAIL_ADRESSE
         message["Subject"] = f"GLX 12 - Nouvel article publié : {titre}"
-        corps = f"Bonjour,\n\nUn nouvel article vient d'être publié automatiquement sur GLX 12.\n\nTITRE : {titre}\nCATEGORIE : {categorie}\n\nCONTENU :\n\n{contenu}\n\nGLX 12 - Média d'information."
-        message.attach(MIMEText(corps, "plain", "utf-8"))
-        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as serveur:
-            serveur.login(GMAIL_ADRESSE, GMAIL_APP_PASSWORD)
-            serveur.send_message(message)
-        print("Notification Gmail envoyée.")
-    except Exception as erreur:
-        print("Notification Gmail non envoyée :", erreur)
-
-def main():
-    print("====================================")
-    print("          GLX 12 ROBOT - V4 SANS DOUBLON")
-    print("====================================")
-    actualite = choisir_actualite()
-    categorie = categorie_pour(actualite["titre"], actualite["description"])
-    image_finale = image_pour(categorie, actualite.get("image", ""))
-    print("Categorie :", categorie)
-    print("Source :", actualite["source"])
-    print("Sujet réel :", actualite["titre"])
-    print("Image finale :", image_finale[:100])
-    titre, contenu = generer_article(actualite, categorie)
-    print("Article généré :", titre)
-    publier_supabase(titre, categorie, contenu, image_finale, actualite.get("lien", ""))
-    envoyer_notification(titre, categorie, contenu)
-    print("====================================")
-    print("     PUBLICATION TERMINEE")
-    print("====================================")
-
-if __name__ == "__main__":
-    main()
+        corps = f"Bonjour,\n\nUn nouvel article vient d'être publié automatiquement sur GLX 12.\n\nTITRE : {titre}\nCATEGORIE : {categorie}\n\nCONTENU :\n\n{contenu}\n\nGLX 12 - Média
